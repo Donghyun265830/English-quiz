@@ -83,6 +83,10 @@ body.poop #app{position:relative;z-index:1}
 .ms-sub{font-size:26px;font-weight:800;margin-top:12px;color:#5a3a00;text-align:center}
 .ms-star{font-size:48px;margin-top:14px;animation:pop .8s .3s both;text-align:center}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+.pp{position:absolute;bottom:100px;font-size:34px;pointer-events:none;animation:pthrow 1.2s ease-in both}
+.splat{position:absolute;width:56px;height:40px;border-radius:50%;background:#6b4423;opacity:0;pointer-events:none;animation:splat .5s ease-out forwards}
+@keyframes pthrow{0%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(calc(var(--dx) * .5),calc(var(--dy) * .5 - 140px)) rotate(180deg)}100%{transform:translate(var(--dx),var(--dy)) rotate(360deg)}}
+@keyframes splat{from{opacity:0;transform:scale(.3)}to{opacity:.9;transform:scale(1)}}
 @media print{
   body{background:#fff}
   #app{max-width:none;padding:0}
@@ -348,6 +352,7 @@ function next(){
     S.view = "result"; render();
     if (ms){ S.pendingCeremony = S.ceremony; S.ceremony = false; playMilestone(ms); }
     else if (S.ceremony){ S.ceremony = false; playCeremony(); }
+    else if (!S.retry && mk === "poop"){ playPoop(); }
   }
 }
 
@@ -416,9 +421,31 @@ function ceremonyTap(){
   closeCeremony();
   if (S.pendingCeremony){ S.pendingCeremony = false; playCeremony(); }
 }
+function playPoop(){
+  var box = document.getElementById("ceremony");
+  if (!box) return;
+  var W = window.innerWidth, H = window.innerHeight;
+  var fig = function(c){ return '<svg width="50" height="80" viewBox="0 0 50 80" aria-hidden="true"><circle cx="25" cy="18" r="13" fill="'+c+'"/><rect x="8" y="36" width="34" height="44" rx="14" fill="'+c+'"/><circle cx="20" cy="16" r="2" fill="#2b1a0a"/><circle cx="30" cy="16" r="2" fill="#2b1a0a"/></svg>'; };
+  var cols = ["#4dabf7","#51cf66","#ffd43b","#ff8787","#b197fc","#ffa94d"];
+  var spots = [0.08, 0.2, 0.32, 0.68, 0.8, 0.92];
+  var html = '<div class="cer-title" style="color:#2b1a0a;text-align:center;padding:0 16px">💩 똥 점수! 다음엔 금별 도전!</div>';
+  spots.forEach(function(p, i){ html += '<div style="position:absolute;bottom:0;left:'+Math.round(p*W-25)+'px">'+fig(cols[i])+'</div>'; });
+  for (var k = 0; k < 24; k++){
+    var x0 = spots[k % 6] * W;
+    var tx = (0.08 + Math.random() * 0.84) * W, ty = H * (0.25 + Math.random() * 0.45);
+    var dx = Math.round(tx - x0), dy = -Math.round(ty - 100), delay = k * 0.5;
+    html += '<span class="pp" style="left:'+Math.round(x0)+'px;--dx:'+dx+'px;--dy:'+dy+'px;animation-delay:'+delay.toFixed(1)+'s">💩</span>';
+    html += '<span class="splat" style="left:'+Math.round(tx-28)+'px;bottom:'+Math.round(ty-20)+'px;animation-delay:'+(delay+1.2).toFixed(1)+'s"></span>';
+  }
+  box.style.background = "#d9b48a";
+  box.innerHTML = html;
+  box.classList.add("on");
+  clearTimeout(S.ceremonyTimer);
+  S.ceremonyTimer = setTimeout(closeCeremony, 15000);
+}
 function closeCeremony(){
   var box = document.getElementById("ceremony");
-  if (box){ box.classList.remove("on"); box.innerHTML = ""; }
+  if (box){ box.classList.remove("on"); box.innerHTML = ""; box.style.background = ""; }
 }
 function vWrong(){
   var book = loadJSON(WKEY, {});
