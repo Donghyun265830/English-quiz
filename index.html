@@ -83,9 +83,11 @@ body.poop #app{position:relative;z-index:1}
 .ms-sub{font-size:26px;font-weight:800;margin-top:12px;color:#5a3a00;text-align:center}
 .ms-star{font-size:48px;margin-top:14px;animation:pop .8s .3s both;text-align:center}
 @keyframes pop{0%{transform:scale(.3);opacity:0}70%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
-.pp{position:absolute;bottom:100px;font-size:34px;pointer-events:none;animation:pthrow 1.2s ease-in both}
-.splat{position:absolute;width:56px;height:40px;border-radius:50%;background:#6b4423;opacity:0;pointer-events:none;animation:splat .5s ease-out forwards}
-@keyframes pthrow{0%{transform:translate(0,0) rotate(0deg)}50%{transform:translate(calc(var(--dx) * .5),calc(var(--dy) * .5 - 140px)) rotate(180deg)}100%{transform:translate(var(--dx),var(--dy)) rotate(360deg)}}
+.pp{position:absolute;bottom:49px;font-size:30px;line-height:1;opacity:0;pointer-events:none;animation:pthrow .9s ease-in forwards}
+.splat{position:absolute;width:50px;height:34px;border-radius:50%;background:#6b4423;opacity:0;pointer-events:none;animation:splat .4s ease-out forwards}
+.arm{transform-box:view-box;transform-origin:50px 44px;animation:windup 5s linear infinite}
+@keyframes windup{0%{transform:rotate(-70deg)}8%{transform:rotate(25deg)}14%{transform:rotate(-70deg)}22%{transform:rotate(25deg)}28%{transform:rotate(-70deg)}36%{transform:rotate(25deg)}42%,100%{transform:rotate(-70deg)}}
+@keyframes pthrow{0%{opacity:1;transform:translate(0,0) rotate(0deg)}50%{opacity:1;transform:translate(calc(var(--dx) * .5),calc(var(--dy) * .5 - 120px)) rotate(180deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(360deg)}}
 @keyframes splat{from{opacity:0;transform:scale(.3)}to{opacity:.9;transform:scale(1)}}
 @media print{
   body{background:#fff}
@@ -425,23 +427,36 @@ function playPoop(){
   var box = document.getElementById("ceremony");
   if (!box) return;
   var W = window.innerWidth, H = window.innerHeight;
-  var fig = function(c){ return '<svg width="50" height="80" viewBox="0 0 50 80" aria-hidden="true"><circle cx="25" cy="18" r="13" fill="'+c+'"/><rect x="8" y="36" width="34" height="44" rx="14" fill="'+c+'"/><circle cx="20" cy="16" r="2" fill="#2b1a0a"/><circle cx="30" cy="16" r="2" fill="#2b1a0a"/></svg>'; };
-  var cols = ["#4dabf7","#51cf66","#ffd43b","#ff8787","#b197fc","#ffa94d"];
-  var spots = [0.08, 0.2, 0.32, 0.68, 0.8, 0.92];
+  var skin = "#f1c27d", hair = "#3b2a1a";
+  var person = function(c, d){ return '<svg width="70" height="110" viewBox="0 0 70 110" aria-hidden="true"><rect x="22" y="74" width="10" height="34" rx="4" fill="#334155"/><rect x="38" y="74" width="10" height="34" rx="4" fill="#334155"/><rect x="18" y="38" width="34" height="40" rx="10" fill="'+c+'"/><path d="M20 44 L8 62" stroke="'+skin+'" stroke-width="8" stroke-linecap="round"/><g class="arm" style="animation-delay:'+d+'s"><path d="M50 44 L66 60" stroke="'+skin+'" stroke-width="8" stroke-linecap="round"/><circle cx="67" cy="61" r="4" fill="'+skin+'"/></g><circle cx="35" cy="24" r="15" fill="'+skin+'"/><path d="M20 22 Q22 6 35 6 Q48 6 50 22 Q44 14 35 14 Q26 14 20 22Z" fill="'+hair+'"/><circle cx="30" cy="25" r="2" fill="#222"/><circle cx="40" cy="25" r="2" fill="#222"/><path d="M29 31 Q35 36 41 31" stroke="#7a3e2a" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>'; };
+  var kid = '<svg width="90" height="130" viewBox="0 0 90 130" aria-hidden="true"><rect x="30" y="100" width="10" height="28" rx="4" fill="#3a4a6b"/><rect x="50" y="100" width="10" height="28" rx="4" fill="#3a4a6b"/><rect x="24" y="62" width="42" height="42" rx="10" fill="#4dabf7"/><path d="M24 70 Q10 60 14 46" stroke="'+skin+'" stroke-width="8" stroke-linecap="round" fill="none"/><path d="M66 70 Q80 60 76 46" stroke="'+skin+'" stroke-width="8" stroke-linecap="round" fill="none"/><circle cx="45" cy="40" r="24" fill="'+skin+'"/><path d="M21 36 Q22 12 45 12 Q68 12 69 36 Q60 24 45 24 Q30 24 21 36Z" fill="'+hair+'"/><circle cx="37" cy="42" r="5" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="53" cy="42" r="5" fill="#fff" stroke="#222" stroke-width="1.5"/><circle cx="37" cy="42" r="2" fill="#222"/><circle cx="53" cy="42" r="2" fill="#222"/><ellipse cx="45" cy="56" rx="5" ry="6" fill="#7a2a2a"/></svg>';
+  var cols = ["#e8590c","#2f9e44","#1c7ed6","#ae3ec9","#f08c00","#c2255c"];
+  var spots = [0.1, 0.22, 0.34, 0.66, 0.78, 0.9];
   var html = '<div class="cer-title" style="color:#2b1a0a;text-align:center;padding:0 16px">💩 똥 점수! 다음엔 금별 도전!</div>';
-  spots.forEach(function(p, i){ html += '<div style="position:absolute;bottom:0;left:'+Math.round(p*W-25)+'px">'+fig(cols[i])+'</div>'; });
-  for (var k = 0; k < 24; k++){
-    var x0 = spots[k % 6] * W;
-    var tx = (0.08 + Math.random() * 0.84) * W, ty = H * (0.25 + Math.random() * 0.45);
-    var dx = Math.round(tx - x0), dy = -Math.round(ty - 100), delay = k * 0.5;
-    html += '<span class="pp" style="left:'+Math.round(x0)+'px;--dx:'+dx+'px;--dy:'+dy+'px;animation-delay:'+delay.toFixed(1)+'s">💩</span>';
-    html += '<span class="splat" style="left:'+Math.round(tx-28)+'px;bottom:'+Math.round(ty-20)+'px;animation-delay:'+(delay+1.2).toFixed(1)+'s"></span>';
+  html += '<div style="position:absolute;bottom:0;left:'+Math.round(W/2-45)+'px">'+kid+'</div>';
+  spots.forEach(function(p, i){
+    var flip = p > 0.5 ? 'transform:scaleX(-1);' : '';
+    html += '<div style="position:absolute;bottom:0;left:'+Math.round(p*W-35)+'px;'+flip+'">'+person(cols[i], (i*0.5).toFixed(1))+'</div>';
+  });
+  var throwOffs = [0.4, 1.1, 1.8];
+  for (var w = 0; w < 3; w++){
+    for (var i = 0; i < 6; i++){
+      for (var j = 0; j < 3; j++){
+        var p = spots[i];
+        var x0 = p > 0.5 ? p*W - 32 : p*W + 32;
+        var tx = W/2 + (Math.random() - 0.5) * 30, ty = 70 + Math.random() * 45;
+        var dx = Math.round(tx - x0), dy = -Math.round(ty - 49);
+        var t = i*0.5 + throwOffs[j] + w*5;
+        html += '<span class="pp" style="left:'+Math.round(x0)+'px;--dx:'+dx+'px;--dy:'+dy+'px;animation-delay:'+t.toFixed(2)+'s">💩</span>';
+        html += '<span class="splat" style="left:'+Math.round(tx-25)+'px;bottom:'+Math.round(ty-17)+'px;animation-delay:'+(t+0.9).toFixed(2)+'s"></span>';
+      }
+    }
   }
   box.style.background = "#d9b48a";
   box.innerHTML = html;
   box.classList.add("on");
   clearTimeout(S.ceremonyTimer);
-  S.ceremonyTimer = setTimeout(closeCeremony, 15000);
+  S.ceremonyTimer = setTimeout(closeCeremony, 16000);
 }
 function closeCeremony(){
   var box = document.getElementById("ceremony");
