@@ -63,6 +63,22 @@ body.poop .sub,body.poop .small,body.poop .label{color:#3d2412}
 #poopfield{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
 body.poop #app{position:relative;z-index:1}
 @keyframes pfloat{from{transform:translate(0,0) rotate(0deg)}to{transform:translate(22px,-16px) rotate(30deg)}}
+#ceremony{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(#fff3c4,#ffd36b)}
+#ceremony.on{display:flex}
+.cer-title{font-size:30px;font-weight:800;margin-bottom:10px;animation:fadein 1s both;color:#5a3a00}
+.cer-msg{font-size:20px;font-weight:700;margin-top:16px;animation:fadein 1s 6s both;color:#5a3a00}
+.stage{position:relative;width:min(92vw,420px);height:360px}
+.pod{position:absolute;bottom:0;width:30%;color:#fff;text-align:center;font-weight:800;font-size:30px;padding-top:6px;box-sizing:border-box;border-radius:8px 8px 0 0;z-index:1}
+.p1{left:35%;height:200px;background:#f2b705}
+.p2{left:8%;height:150px;background:#a9b4c2}
+.p3{left:62%;height:110px;background:#c97a3b}
+.capy{position:absolute;left:calc(50% - 70px);width:140px;height:120px;z-index:3;animation:hop 4s ease-out both}
+.medal{position:absolute;left:50%;margin-left:-32px;top:58px;width:64px;height:64px;border-radius:50%;background:radial-gradient(#fff3a0,#f2b705 60%,#b8860b);border:4px solid #fff;display:flex;align-items:center;justify-content:center;font-size:32px;box-shadow:0 4px 10px rgba(0,0,0,.3);animation:medalDrop 1s 4s both}
+.cf{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall 3.5s linear infinite}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+@keyframes hop{0%{bottom:-130px;opacity:0}30%{bottom:200px;opacity:1}38%{bottom:240px}46%{bottom:200px}54%{bottom:225px}62%{bottom:200px}100%{bottom:200px}}
+@keyframes medalDrop{from{transform:translateY(-240px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fall{from{transform:translateY(0) rotate(0deg)}to{transform:translateY(110vh) rotate(720deg)}}
 @media print{
   body{background:#fff}
   #app{max-width:none;padding:0}
@@ -77,6 +93,7 @@ body.poop #app{position:relative;z-index:1}
 </head>
 <body>
 <div id="app"></div>
+<div id="ceremony" onclick="closeCeremony()"></div>
 <script>
 // 단어 데이터: [영단어, 뜻, 학년, 한글 발음, 예문, 품사]
 // 품사: n 명사, v 동사, adj 형용사, adv 부사, prep 전치사, pron 대명사, conj 접속사, interj 감탄사, det 한정사(관사·지시사 등), num 수사
@@ -316,10 +333,44 @@ function next(){
     S.streak = run;
     saveJSON(SKEY, loadJSON(SKEY, 0) + gain);
     S.starGain = gain; S.starBoost = todayN >= 2; S.starPerfect = !S.retry;
+    var goldToday = todayRuns.filter(function(x){ return x.n - x.s === 0; }).length;
+    S.ceremony = !S.retry && wN === 0 && goldToday >= 2;
     S.view = "result"; render();
+    if (S.ceremony){ S.ceremony = false; playCeremony(); }
   }
 }
 
+function playCeremony(){
+  var box = document.getElementById("ceremony");
+  if (!box) return;
+  var colors = ["#ff6b6b","#4dabf7","#51cf66","#ffd43b","#cc5de8"];
+  var conf = "";
+  for (var ci = 0; ci < 50; ci++){ conf += '<span class="cf" style="left:'+(Math.random()*100).toFixed(1)+'%;animation-delay:'+(Math.random()*4).toFixed(1)+'s;background:'+colors[ci % 5]+'"></span>'; }
+  var capy = '<svg viewBox="0 0 140 120" width="140" height="120">'
+    + '<rect x="40" y="100" width="12" height="18" rx="5" fill="#7a5233"/>'
+    + '<rect x="82" y="100" width="12" height="18" rx="5" fill="#7a5233"/>'
+    + '<ellipse cx="70" cy="76" rx="52" ry="34" fill="#a0724a"/>'
+    + '<ellipse cx="112" cy="50" rx="26" ry="22" fill="#b8854f"/>'
+    + '<ellipse cx="104" cy="32" rx="6" ry="5" fill="#8a5d36"/>'
+    + '<circle cx="118" cy="44" r="3.5" fill="#2b1a0a"/>'
+    + '<ellipse cx="132" cy="56" rx="6" ry="4" fill="#5a3a22"/>'
+    + '<path d="M 110 62 q 6 5 12 0" stroke="#5a3a22" fill="none" stroke-width="2.5"/>'
+    + '</svg>';
+  box.innerHTML = '<div class="cer-title">🏆 금메달 시상식 🏆</div>'
+    + '<div class="stage">'
+    + '<div class="pod p2">2</div><div class="pod p3">3</div><div class="pod p1">1</div>'
+    + '<div class="capy">' + capy + '<div class="medal">🥇</div></div>'
+    + '</div>'
+    + '<div class="cer-msg">오늘 금메달 2번 달성! 카피바라 챔피언 🥇</div>'
+    + conf;
+  box.classList.add("on");
+  clearTimeout(S.ceremonyTimer);
+  S.ceremonyTimer = setTimeout(closeCeremony, 15000);
+}
+function closeCeremony(){
+  var box = document.getElementById("ceremony");
+  if (box){ box.classList.remove("on"); box.innerHTML = ""; }
+}
 function vPick(){
   return '<div style="text-align:center;padding-top:8vh"><div style="font-size:56px">🌈</div><h1>누가 공부할까요?</h1><div class="sub">이름을 누르면 그 아이의 공부 기록으로 시작해요</div><button class="primary" data-act="pick_p" data-p="ayun" style="margin-top:20px">👧 아윤이 (전체 단어)</button><button class="primary" data-act="pick_p" data-p="seojin" style="margin-top:12px;background:#2e9e5b;border-color:#2e9e5b">👦 서진이 (3학년 수준 단어)</button></div>';
 }
