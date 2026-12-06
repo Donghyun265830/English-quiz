@@ -519,7 +519,7 @@ document.getElementById("app").addEventListener("click", function(e){
   else if (a === "retry"){ startSession(S.wrong.slice(), true); }
   else if (a === "reset"){
     if (!S.resetArmed){ S.resetArmed = true; S.resetErr = ""; render(); }
-    else { var pw = document.getElementById("rpw"); if (pw && pw.value === "1234"){ try { localStorage.removeItem(QKEY); localStorage.removeItem(HKEY); } catch(e){} S.resetArmed = false; S.resetErr = ""; S.selDay = ""; render(); } else { S.resetErr = "비밀번호가 맞지 않아요"; render(); } }
+    else { var pw = document.getElementById("rpw"); if (pw && pw.value === "1234"){ try { localStorage.removeItem(QKEY); localStorage.removeItem(HKEY); localStorage.removeItem(SKEY); localStorage.removeItem(MKEY); localStorage.removeItem(PKEY); } catch(e){} S.resetArmed = false; S.resetErr = ""; S.selDay = ""; render(); } else { S.resetErr = "비밀번호가 맞지 않아요"; render(); } }
   }
   else if (a === "rec"){
     var rr = loadJSON(HKEY, [])[+el.getAttribute("data-ix")];
