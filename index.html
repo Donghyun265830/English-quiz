@@ -332,6 +332,7 @@ function next(){
     autoBackup();
     var wbook = loadJSON(WKEY, {});
     S.list.forEach(function(q, i){ if (!S.res[i]){ var e = wbook[q.en] || {n:0}; e.n++; e.ko = q.ko; e.g = q.grade; e.last = dateKey(new Date()); wbook[q.en] = e; } });
+    if (S.wrongTest) S.list.forEach(function(q, i){ if (S.res[i]) delete wbook[q.en]; });
     saveJSON(WKEY, wbook);
     var wN = S.wrong.length; var mk = wN === 0 ? "gold" : wN <= 3 ? "silver" : wN <= 5 ? "bronze" : "poop";
     var mm = loadJSON(MKEY, {}); if (!S.retry){ mm[mk] = (mm[mk] || 0) + 1; saveJSON(MKEY, mm); } S.medal = S.retry ? "" : mk;
