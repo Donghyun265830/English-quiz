@@ -228,8 +228,8 @@ var PL = {n:"명사 (noun)", v:"동사 (verb)", adj:"형용사 (adjective)", adv
 var ENPL = {n:"noun", v:"verb", adj:"adjective", adv:"adverb", prep:"preposition", pron:"pronoun", conj:"conjunction", interj:"interjection", det:"determiner", num:"number"};
 function posLabel(en){ var w = findW(en); return w ? (ENPL[w[5]] || "") : ""; }
 
-var QKEY, HKEY, SKEY, MKEY, PKEY, PROF = "";
-function setProfile(p){ PROF = p; QKEY = "eng-quiz-questions-v1-"+p; HKEY = "eng-quiz-history-v1-"+p; SKEY = "eng-quiz-stars-v1-"+p; MKEY = "eng-quiz-medals-v1-"+p; PKEY = "eng-quiz-poop-v1-"+p; ALL = p === "seojin" ? ALL_FULL.filter(function(w){ return w[2] >= 5 && w[2] <= 8; }) : ALL_FULL.slice(); try { localStorage.setItem("eng-quiz-profile-v1", p); } catch(e){} }
+var QKEY, HKEY, SKEY, MKEY, PKEY, WKEY, PROF = "";
+function setProfile(p){ PROF = p; QKEY = "eng-quiz-questions-v1-"+p; HKEY = "eng-quiz-history-v1-"+p; SKEY = "eng-quiz-stars-v1-"+p; MKEY = "eng-quiz-medals-v1-"+p; PKEY = "eng-quiz-poop-v1-"+p; WKEY = "eng-quiz-wrong-v1-"+p; ALL = p === "seojin" ? ALL_FULL.filter(function(w){ return w[2] >= 5 && w[2] <= 8; }) : ALL_FULL.slice(); try { localStorage.setItem("eng-quiz-profile-v1", p); } catch(e){} }
 
 
 
@@ -324,6 +324,9 @@ function next(){
     h.push({k: dateKey(nowD), t: nowD.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}), d: S.doneAt, n:S.list.length, s:S.score, f:S.fresh, r:S.retry ? "복습" : "일반", items: S.list.map(function(q, i){ return {en:q.en, ko:q.ko, ok:!!S.res[i]}; })});
     saveJSON(HKEY, h.slice(-30));
     autoBackup();
+    var wbook = loadJSON(WKEY, {});
+    S.list.forEach(function(q, i){ if (!S.res[i]){ var e = wbook[q.en] || {n:0}; e.n++; e.ko = q.ko; e.g = q.grade; e.last = dateKey(new Date()); wbook[q.en] = e; } });
+    saveJSON(WKEY, wbook);
     var wN = S.wrong.length; var mk = wN === 0 ? "gold" : wN <= 3 ? "silver" : wN <= 5 ? "bronze" : "poop";
     var mm = loadJSON(MKEY, {}); if (!S.retry){ mm[mk] = (mm[mk] || 0) + 1; saveJSON(MKEY, mm); } S.medal = S.retry ? "" : mk;
     if (!S.retry){ try { localStorage.setItem(PKEY, mk === "poop" ? "1" : "0"); } catch(e){} }
@@ -417,6 +420,22 @@ function closeCeremony(){
   var box = document.getElementById("ceremony");
   if (box){ box.classList.remove("on"); box.innerHTML = ""; }
 }
+function vWrong(){
+  var book = loadJSON(WKEY, {});
+  var arr = Object.keys(book).map(function(en){ var e = book[en]; return {en:en, ko:e.ko, g:e.g, n:e.n, last:e.last}; }).sort(function(a, b){ return b.n - a.n || (a.en < b.en ? -1 : 1); });
+  var total = arr.reduce(function(s, x){ return s + x.n; }, 0);
+  var h = '<div class="no-print" style="display:flex;gap:10px;margin-bottom:14px"><button style="flex:1" data-act="home">← 처음으로</button><button style="flex:1" data-act="wrongprint">📄 인쇄</button></div>';
+  h += '<div class="card sheet"><h2>❌ 누적 틀린 단어</h2><div class="small">단어 '+arr.length+'개 · 틀린 횟수 합 '+total+'회</div>';
+  if (!arr.length) h += '<div class="msg" style="margin-top:14px">아직 틀린 단어가 없어요. 잘하고 있어요!</div>';
+  else {
+    h += '<table><tr><th>단어</th><th>뜻</th><th class="c">횟수</th><th>마지막</th></tr>';
+    arr.forEach(function(x){ h += '<tr><td><b>'+x.en+'</b><div class="lv">Level '+x.g+(posLabel(x.en) ? ' · '+posLabel(x.en) : '')+'</div></td><td>'+x.ko+'</td><td class="c">'+x.n+'</td><td>'+x.last+'</td></tr>'; });
+    h += '</table>';
+    h += '<button class="primary no-print" data-act="wrongretry">이 단어들 다시 풀기</button>';
+  }
+  h += '</div>';
+  return h;
+}
 function vPick(){
   return '<div style="text-align:center;padding-top:8vh"><div style="font-size:56px">🌈</div><h1>누가 공부할까요?</h1><div class="sub">이름을 누르면 그 아이의 공부 기록으로 시작해요</div><button class="primary" data-act="pick_p" data-p="ayun" style="margin-top:20px">👧 아윤이 (전체 단어)</button><button class="primary" data-act="pick_p" data-p="seojin" style="margin-top:12px;background:#2e9e5b;border-color:#2e9e5b">👦 서진이 (3학년 수준 단어)</button></div>';
 }
@@ -476,6 +495,7 @@ function vHome(){
     h += '<div class="row" data-act="rec" data-ix="'+r.ix+'" style="cursor:pointer"><span>'+r.d+'</span><span class="ko">'+r.r+' · 새 단어 '+r.f+'개</span><strong>'+r.s+' / '+r.n+'</strong></div>';
   });
   h += '</div>';
+  h += '<button class="ghost" data-act="wrongview" style="margin-top:12px">❌ 누적 틀린 단어 보기</button>';
   if (!S.resetArmed){
     h += '<button class="ghost" data-act="reset" style="color:#b33a36;margin-top:24px">기록 초기화 (진척도·달력 모두 삭제)</button>';
   } else {
@@ -564,7 +584,7 @@ S.grade_label = function(){
   return Object.keys(gs).sort().map(function(g){ return "Level " + g; }).join(", ");
 };
 
-function makeBackupObj(){ return {v:1, p:PROF, q:loadJSON(QKEY, {}), h:loadJSON(HKEY, []), s:loadJSON(SKEY, 0), m:loadJSON(MKEY, {}), k:localStorage.getItem(PKEY)}; }
+function makeBackupObj(){ return {v:1, p:PROF, q:loadJSON(QKEY, {}), h:loadJSON(HKEY, []), s:loadJSON(SKEY, 0), m:loadJSON(MKEY, {}), k:localStorage.getItem(PKEY), w:loadJSON(WKEY, {})}; }
 async function autoBackup(){
   var st;
   try {
@@ -595,6 +615,7 @@ function render(){
   else if (S.view === "home") v = vHome();
   else if (S.view === "quiz") v = vQuiz();
   else if (S.view === "print") v = vPrint();
+  else if (S.view === "wrong") v = vWrong();
   else v = vResult();
   document.getElementById("app").innerHTML = v;
 }
@@ -620,7 +641,7 @@ document.getElementById("app").addEventListener("click", function(e){
   else if (a === "retry"){ startSession(S.wrong.slice(), true); }
   else if (a === "reset"){
     if (!S.resetArmed){ S.resetArmed = true; S.resetErr = ""; render(); }
-    else { var pw = document.getElementById("rpw"); if (pw && pw.value === "1234"){ try { localStorage.removeItem(QKEY); localStorage.removeItem(HKEY); localStorage.removeItem(SKEY); localStorage.removeItem(MKEY); localStorage.removeItem(PKEY); } catch(e){} S.resetArmed = false; S.resetErr = ""; S.selDay = ""; render(); } else { S.resetErr = "비밀번호가 맞지 않아요"; render(); } }
+    else { var pw = document.getElementById("rpw"); if (pw && pw.value === "1234"){ try { localStorage.removeItem(QKEY); localStorage.removeItem(HKEY); localStorage.removeItem(SKEY); localStorage.removeItem(MKEY); localStorage.removeItem(PKEY); localStorage.removeItem(WKEY); } catch(e){} S.resetArmed = false; S.resetErr = ""; S.selDay = ""; render(); } else { S.resetErr = "비밀번호가 맞지 않아요"; render(); } }
   }
   else if (a === "rec"){
     var rr = loadJSON(HKEY, [])[+el.getAttribute("data-ix")];
@@ -633,19 +654,22 @@ document.getElementById("app").addEventListener("click", function(e){
     }
   }
   else if (a === "resetcancel"){ S.resetArmed = false; S.resetErr = ""; render(); }
-  else if (a === 'backup'){ S.backupText = JSON.stringify({v:1, p:PROF, q:loadJSON(QKEY, {}), h:loadJSON(HKEY, []), s:loadJSON(SKEY, 0), m:loadJSON(MKEY, {}), k:localStorage.getItem(PKEY)}); S.restoreMsg = ''; render(); }
+  else if (a === 'backup'){ S.backupText = JSON.stringify(makeBackupObj()); S.restoreMsg = ''; render(); }
   else if (a === 'restore'){
     var rt = document.getElementById('rsTxt'); var raw = rt ? rt.value.trim() : '';
     try {
       var d = JSON.parse(raw);
       if (!d || d.v !== 1 || d.p !== PROF) { S.restoreMsg = '이 아이의 백업이 아니에요'; }
-      else { saveJSON(QKEY, d.q || {}); saveJSON(HKEY, d.h || []); saveJSON(SKEY, d.s || 0); saveJSON(MKEY, d.m || {}); try { if (d.k) localStorage.setItem(PKEY, d.k); } catch(e){} S.restoreMsg = '복원했어요!'; S.backupText = ''; }
+      else { saveJSON(QKEY, d.q || {}); saveJSON(HKEY, d.h || []); saveJSON(SKEY, d.s || 0); saveJSON(MKEY, d.m || {}); saveJSON(WKEY, d.w || {}); try { if (d.k) localStorage.setItem(PKEY, d.k); } catch(e){} S.restoreMsg = '복원했어요!'; S.backupText = ''; }
     } catch(e){ S.restoreMsg = '백업 내용이 올바르지 않아요'; }
     render();
   }
   else if (a === 'togglebk'){ S.showBK = !S.showBK; render(); }
   else if (a === "pick_p"){ setProfile(el.getAttribute("data-p")); S.view = "home"; render(); }
   else if (a === "switch"){ try { localStorage.removeItem("eng-quiz-profile-v1"); } catch(e){} PROF = ""; S.view = "home"; render(); }
+  else if (a === "wrongview"){ S.view = "wrong"; render(); }
+  else if (a === "wrongprint"){ window.print(); }
+  else if (a === "wrongretry"){ var pl = Object.keys(loadJSON(WKEY, {})).map(function(en){ return findW(en); }).filter(Boolean); if (pl.length) startSession(pl, true); }
   else if (a === "home"){ S.view = "home"; render(); }
   else if (a === "printview"){ S.view = "print"; S.copyMsg = ""; render(); }
   else if (a === "result"){ S.view = "result"; render(); }
