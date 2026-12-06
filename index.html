@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ayun/Seojin 미국인 만들기 프로젝트</title>
+<style>
+:root{--bg:#f5f7fb;--card:#fff;--ink:#1d2433;--sub:#6b7385;--accent:#3b6fe0;--ok:#2e9e5b;--bad:#d9534f;--line:#dfe4ee}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:linear-gradient(160deg,#e0f2ff,#fff4d6);color:var(--ink);-webkit-tap-highlight-color:transparent}
+#app{max-width:640px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:26px;margin:4px 0 6px}
+h2{font-size:22px;margin:0 0 6px}
+.sub{color:var(--sub);font-size:15px;margin-bottom:20px}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 2px 10px rgba(0,0,0,.05);margin-bottom:16px}
+.label{font-size:15px;color:var(--sub);margin-bottom:10px;font-weight:600}
+.big{font-size:28px;font-weight:800;margin-bottom:10px}
+button{font:inherit;cursor:pointer;border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:14px;min-height:56px;padding:10px;font-size:18px}
+button:active{transform:scale(.98)}
+.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700;width:100%;min-height:60px;font-size:20px;margin-top:14px}
+.ghost{background:#fff;color:var(--accent);width:100%;min-height:52px;font-size:18px;margin-top:10px;font-weight:700}
+.primary:disabled{opacity:.35;cursor:default}
+.progress{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:10px 0 8px}
+.progress div{height:100%;background:var(--accent);transition:width .3s}
+.word{font-size:52px;font-weight:800;text-align:center;padding:18px 0 4px;word-break:break-word}
+.lvl{display:block;width:fit-content;margin:0 auto 12px;font-size:14px;color:var(--sub);background:var(--bg);padding:4px 12px;border-radius:999px}
+.speak{display:block;margin:0 auto 18px;min-height:44px;font-size:16px;padding:8px 20px;border-radius:999px}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;font-size:20px;padding:14px 18px}
+.opt:disabled{opacity:1;cursor:default}
+.opt.right{border-color:var(--ok);background:#e8f7ee;color:#1b7a43;font-weight:700}
+.opt.wrong{border-color:var(--bad);background:#fdeceb;color:#b33a36}
+.fb{text-align:center;font-size:19px;font-weight:700;margin-top:14px;min-height:28px}
+.ok{color:var(--ok)}.no{color:var(--bad)}
+.score{font-size:60px;font-weight:800;text-align:center;color:var(--accent);margin:8px 0 4px}
+.msg{text-align:center;font-size:18px;margin-bottom:12px}
+.row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:17px;gap:10px}
+.row:last-child{border-bottom:0}
+.row .ko{color:var(--sub)}
+.row button{min-height:40px;font-size:14px;padding:6px 12px;border-radius:999px}
+.grow{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:16px}
+.grow:last-child{border-bottom:0}
+.small{font-size:15px;color:var(--sub)}
+.calhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.calhead button{min-height:40px;padding:6px 14px;font-size:16px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dow{text-align:center;font-size:13px;color:var(--sub);padding:4px 0}
+.day{min-height:58px;padding:4px 2px;font-size:15px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start}
+.day .sc{font-size:12px;color:#fff;background:var(--ok);border-radius:999px;padding:1px 6px;margin-top:4px}
+.day.sel{border-color:var(--accent);background:#eaf1ff}
+.day.today span{font-weight:800;color:var(--accent)}
+.dayinfo{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.sheet table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+.sheet th,.sheet td{border-bottom:1px solid #cfd5e2;padding:7px 6px;text-align:left;vertical-align:top}
+.sheet th{background:#f0f3f9;font-size:14px}
+.sheet .c{text-align:center;width:64px;font-weight:800}
+.sheet .lv{font-size:12px;color:var(--sub)}
+.sheet .ex{font-style:italic;color:#333}
+body.poop{background:linear-gradient(160deg,#8b5e34,#6b4423) !important}
+body.poop .card{background:#d9b48a}
+body.poop h1,body.poop h2{color:#2b1a0a}
+body.poop .sub,body.poop .small,body.poop .label{color:#3d2412}
+#poopfield{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+body.poop #app{position:relative;z-index:1}
+@keyframes pfloat{from{transform:translate(0,0) rotate(0deg)}to{transform:translate(22px,-16px) rotate(30deg)}}
+@media print{
+  body{background:#fff}
+  #app{max-width:none;padding:0}
+  .no-print{display:none !important}
+  .card{box-shadow:none;padding:0;margin:0}
+  @page{size:letter;margin:10mm}
+  .sheet table{font-size:11px}
+  .sheet th,.sheet td{padding:3px 4px}
+  .sheet .ex{font-size:11px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// 단어 데이터: [영단어, 뜻, 학년, 한글 발음, 예문, 품사]
+// 품사: n 명사, v 동사, adj 형용사, adv 부사, prep 전치사, pron 대명사, conj 접속사, interj 감탄사, det 한정사(관사·지시사 등), num 수사
+var OLD_DATA = [
+ ["a","하나의(관사)",1,"어","I have a dog.","det"],
+ ["all","모든","1","올","All of the kids came to school.","det"],
+ ["am","~이다 (나는 ~이다)",1,"엠","I am happy today.","v"],
+ ["and","그리고",1,"앤드","I have a cat and a dog.","conj"],
+ ["at","~에서, ~에 (장소·시간)",1,"앳","We met at the park.","prep"],
+ ["ball","공",1,"볼","I kick the ball.","n"],
+ ["be","~이 되다, ~에 있다",1,"비","Please be quiet.","v"],
+ ["bed","침대",1,"베드","My bed is soft.","n"],
+ ["big","큰",1,"빅","That dog is big.","adj"],
+ ["book","책",1,"북","I read a book every night.","n"],
+ ["box","상자",1,"박스","The toy is in the box.","n"],
+ ["boy","소년",1,"보이","The boy is my friend.","n"],
+ ["but","하지만",1,"벗","I want to play, but I am tired.","conj"],
+ ["came","왔다 (come의 과거)",1,"케임","She came to my house.","v"],
+ ["can","~할 수 있다",1,"캔","I can swim.","v"],
+ ["car","자동차",1,"카","Dad drives a red car.","n"],
+ ["cat","고양이",1,"캣","The cat is sleeping.","n"],
+ ["come","오다",1,"컴","Please come to my party.","v"],
+ ["cow","소",1,"카우","The cow says moo.","n"],
+ ["dad","아빠",1,"대드","My dad is at work.","n"],
+ ["day","날, 하루",1,"데이","Today is a sunny day.","n"],
+ ["did","했다 (do의 과거)",1,"디드","What did you do today?","v"],
+ ["do","하다",1,"두","What do you like?","v"],
+ ["dog","개",1,"도그","My dog likes to run.","n"],
+ ["fat","지방, 뚱뚱한",1,"팻","He is not fat, he is strong.","adj"],
+ ["for","~을 위해",1,"포","This gift is for you.","prep"],
+ ["fun","재미있는, 재미",1,"펀","Playing ball is fun.","adj"],
+ ["get","얻다, 받다",1,"겟","I get a gift on my birthday.","v"],
+ ["go","가다",1,"고","Let's go to the park.","v"],
+ ["good","좋은",1,"굿","You did a good job.","adj"],
+ ["got","얻었다 (get의 과거)",1,"갓","I got a new bike.","v"],
+ ["had","가졌다, 먹었다 (have의 과거)",1,"해드","I had lunch at school.","v"],
+ ["hat","모자",1,"햇","He wears a red hat.","n"],
+ ["he","그는",1,"히","He is my brother.","pron"],
+ ["hen","암탉",1,"헨","The hen laid an egg.","n"],
+ ["here","여기",1,"히어","Please sit here.","adv"],
+ ["him","그를",1,"힘","I like him.","pron"],
+ ["his","그의",1,"히즈","This is his book.","det"],
+ ["home","집",1,"홈","I go home after school.","n"],
+ ["hot","뜨거운, 더운",1,"핫","The soup is hot.","adj"],
+ ["I","나는",1,"아이","I like pizza.","pron"],
+ ["if","만약 ~라면",1,"이프","Call me if you need help.","conj"],
+ ["in","~안에",1,"인","The keys are in the box.","prep"],
+ ["into","~안으로",1,"인투","Walk into the room.","prep"],
+ ["is","~이다",1,"이즈","She is my friend.","v"],
+ ["it","그것",1,"잇","It is a big dog.","pron"],
+ ["its","그것의",1,"잇츠","The cat ate its food.","det"],
+ ["let","~하게 하다, 허락하다",1,"렛","Let me help you.","v"],
+ ["like","좋아하다",1,"라이크","I like cats.","v"],
+ ["look","보다",1,"룩","Look at the bird!","v"],
+ ["man","남자, 사람",1,"맨","The man is tall.","n"],
+ ["may","~해도 좋다",1,"메이","May I go out?","v"],
+ ["me","나를",1,"미","Please give me the pen.","pron"],
+ ["mom","엄마",1,"맘","Mom is cooking dinner.","n"],
+ ["my","나의",1,"마이","This is my bag.","det"],
+ ["no","아니요, 없는",1,"노","No, I don't want it.","interj"],
+ ["not","~이 아니다",1,"낫","I am not hungry.","adv"],
+ ["of","~의",1,"어브","One of my friends is here.","prep"],
+ ["oh","오!, 아!",1,"오","Oh, that is nice!","interj"],
+ ["old","오래된, 나이 든",1,"올드","My grandpa is very old.","adj"],
+ ["on","~위에",1,"온","The book is on the desk.","prep"],
+ ["one","하나",1,"원","I have one brother.","num"],
+ ["out","밖으로",1,"아웃","Let's go out to play.","adv"],
+ ["pan","팬, 냄비",1,"팬","Mom cooks eggs in a pan.","n"],
+ ["pet","반려동물",1,"펫","Dogs and cats are good pets.","n"],
+ ["pig","돼지",1,"피그","The pig is in the mud.","n"],
+ ["play","놀다, 연주하다",1,"플레이","Let's play tag.","v"],
+ ["ran","달렸다 (run의 과거)",1,"랜","He ran to the bus.","v"],
+ ["rat","쥐",1,"랫","The rat ran under the bed.","n"],
+ ["red","빨간",1,"레드","The apple is red.","adj"],
+ ["ride","타다",1,"라이드","I ride my bike to school.","v"],
+ ["run","달리다",1,"런","Let's run fast!","v"],
+ ["sat","앉았다 (sit의 과거)",1,"샛","She sat on the chair.","v"],
+ ["see","보다",1,"씨","I can see the moon.","v"],
+ ["she","그녀는",1,"쉬","She is my sister.","pron"],
+ ["sit","앉다",1,"싯","Please sit down.","v"],
+ ["six","여섯",1,"식스","I have six pencils.","num"],
+ ["so","그래서, 아주",1,"쏘","I was tired, so I slept.","conj"],
+ ["stop","멈추다",1,"스탑","Stop at the red light.","v"],
+ ["sun","태양",1,"선","The sun is hot today.","n"],
+ ["ten","열",1,"텐","I have ten fingers.","num"],
+ ["the","그(정관사)",1,"더","The sun is in the sky.","det"],
+ ["this","이것, 이",1,"디스","This is my pencil.","det"],
+ ["to","~에게, ~로",1,"투","Give this book to Dad.","prep"],
+ ["top","꼭대기, 위쪽",1,"탑","The bird is on top of the tree.","n"],
+ ["toy","장난감",1,"토이","My toy car is red.","n"],
+ ["two","둘",1,"투","I have two cats.","num"],
+ ["up","위로",1,"업","Look up at the sky.","adv"],
+ ["us","우리를",1,"어스","Come with us!","pron"],
+ ["was","~였다",1,"워즈","It was a sunny day.","v"],
+ ["we","우리는",1,"위","We are friends.","pron"],
+ ["will","~할 것이다",1,"윌","I will call you later.","v"],
+ ["yes","네",1,"예스","Yes, I can help.","interj"],
+ ["you","너는, 당신은",1,"유","You are my best friend.","pron"]
+ // @@MORE@@
+];
+// Fry Sight Words 1,000 (단계별 10단계, 빈도순). 형식: 영단어:뜻 | 영단어:뜻 ...
+var STAGES = [
+"the:그, 저|of:~의|and:그리고|a:하나의|to:~로, ~에게|in:~안에|is:~이다|you:너, 당신|that:저것, ~라는 것|it:그것|he:그|was:~이었다|for:~을 위해|on:~위에|are:~이다 (복수)|as:~처럼, ~로서|with:~와 함께|his:그의|they:그들|I:나|at:~에|be:~이다, 있다|this:이것|have:가지다|from:~로부터|or:또는|one:하나|had:가졌다|by:~에 의해, 옆에|words:단어들|but:하지만|not:~아니다|what:무엇|all:모든|were:~이었다 (복수)|we:우리|when:언제, ~할 때|your:너의|can:~할 수 있다|said:말했다|there:거기에|use:사용하다|an:하나의|each:각각의|which:어느 것|she:그녀|do:하다|how:어떻게|their:그들의|if:만약 ~라면|will:~할 것이다|up:위로|other:다른|about:~에 대하여|out:밖으로|many:많은|then:그때, 그러면|them:그들을|these:이것들|so:그래서|some:약간의|her:그녀의, 그녀를|would:~할 것이다|make:만들다|like:좋아하다, ~처럼|him:그를|into:~안으로|time:시간|has:가지고 있다|look:보다|two:둘|more:더 많은|write:쓰다|go:가다|see:보다|number:숫자, 번호|no:아니오|way:길, 방법|could:~할 수 있었다|people:사람들|my:나의|than:~보다|first:첫 번째의|water:물|been:~이었다 (과거분사)|called:불리는, 전화했다|who:누구|oil:기름|sit:앉다|now:지금|find:찾다|long:긴|down:아래로|day:날, 낮|did:했다|get:얻다, 받다|come:오다|made:만들었다|may:~일지도 모른다|part:부분",
+"over:~위에, 끝나고|new:새로운|sound:소리|take:가져가다|only:오직|little:작은, 조금|work:일하다, 작품|know:알다|place:장소|years:해, 년|live:살다|me:나를|back:뒤로, 등|give:주다|most:가장 많은|very:매우|after:~후에|things:것들, 사물|our:우리의|just:방금, 단지|name:이름|good:좋은|sentence:문장|man:남자, 사람|think:생각하다|say:말하다|great:훌륭한, 큰|where:어디에|help:돕다|through:~을 통하여|much:많은|before:~전에|line:선, 줄|right:오른쪽, 옳은|too:또한, 너무|means:의미하다|old:오래된, 늙은|any:어떤|same:같은|tell:말해주다|boy:소년|follow:따라가다|came:왔다|want:원하다|show:보여주다|also:또한|around:주위에|form:형태, 양식|three:셋|small:작은|set:놓다, 세트|put:두다, 놓다|end:끝|does:한다|another:또 다른|well:잘, 우물|large:큰, 넓은|must:~해야 한다|big:큰|even:심지어|such:그러한|because:왜냐하면|turn:돌다, 차례|here:여기에|why:왜|ask:묻다|went:갔다|men:남자들|read:읽다|need:필요로 하다|land:땅, 착륙하다|different:다른|home:집|us:우리를|move:움직이다|try:시도하다|kind:친절한, 종류|hand:손|picture:그림, 사진|again:다시|change:바꾸다, 변화|off:떨어져, 끄고|play:놀다, 연주하다|spell:철자를 쓰다|air:공기|away:멀리|animal:동물|house:집|point:점, 가리키다|page:페이지|letter:편지, 글자|mother:어머니|answer:대답하다|found:발견했다|study:공부하다|still:여전히|learn:배우다|should:~해야 한다|America:미국|world:세계",
+"high:높은|every:모든|near:가까운|add:더하다|food:음식|between:~사이에|own:자신의, 소유하다|below:~아래에|country:나라, 시골|plant:식물, 심다|last:마지막의|school:학교|father:아버지|keep:유지하다, 지키다|tree:나무|never:결코 ~않다|start:시작하다|city:도시|earth:지구, 땅|eyes:눈|light:빛, 가벼운|thought:생각했다|head:머리|under:~아래에|story:이야기|saw:보았다|left:왼쪽, 떠났다|don't:~하지 않는다|few:거의 없는, 소수|while:~하는 동안|along:~을 따라서|might:~일지도 모른다|close:닫다, 가까운|something:무언가|seemed:~처럼 보였다|next:다음의|hard:단단한, 어려운|open:열다|example:예시|begin:시작하다|life:삶, 생명|always:항상|those:저것들|both:둘 다|paper:종이|together:함께|got:얻었다|group:집단, 모임|often:자주|run:달리다|important:중요한|until:~까지|children:아이들|side:옆, 측면|feet:발 (복수)|car:자동차|mile:마일 (거리 단위)|night:밤|walk:걷다|white:하얀색|sea:바다|began:시작했다|grow:자라다|took:가져갔다|river:강|four:넷|carry:나르다|state:주, 상태|once:한 번, 옛날에|book:책|hear:듣다|stop:멈추다|without:~없이|second:두 번째의, 초|later:나중에|miss:놓치다, 그리워하다|idea:생각, 아이디어|enough:충분한|eat:먹다|face:얼굴|watch:지켜보다, 시계|far:먼|Indian:인도의, 인디언|really:정말로|almost:거의|let:~하게 하다|above:~위에|girl:소녀|sometimes:때때로|mountains:산맥, 산들|cut:자르다|young:어린, 젊은|talk:말하다|soon:곧|list:목록|song:노래|being:존재, ~임|leave:떠나다, 남기다|family:가족|it's:그것은 ~이다",
+"body:몸, 신체|music:음악|color:색깔|stand:서다|sun:태양|questions:질문들|fish:물고기|area:지역, 면적|mark:표시, 점수|dog:개|horse:말|birds:새들|problem:문제|complete:완전한, 완성하다|room:방, 공간|knew:알았다|since:~이후로, ~때문에|ever:언젠가, 지금까지|piece:조각|told:말했다|usually:보통, 대개|didn't:~하지 않았다|friends:친구들|easy:쉬운|heard:들었다|order:순서, 명령하다|red:빨간색|door:문|sure:확실한|become:~이 되다|top:꼭대기|ship:배|across:~을 가로질러|today:오늘|during:~동안|short:짧은|better:더 좋은|best:최고의|however:그러나|low:낮은|hours:시간들|black:검은색|products:제품들|happened:일어났다|whole:전체의|measure:측정하다, 조치|remember:기억하다|early:이른, 일찍|waves:파도|reached:도달했다|listen:귀 기울여 듣다|wind:바람|rock:바위|space:공간, 우주|covered:덮인|fast:빠른|several:몇몇의|hold:잡다, 개최하다|himself:그 자신|toward:~을 향하여|five:다섯|step:걸음, 단계|morning:아침|passed:지나갔다|vowel:모음|true:사실인, 진실의|hundred:백 (100)|against:~에 맞서, 반대하여|pattern:무늬, 양식|numeral:숫자|table:탁자, 표|north:북쪽|slowly:천천히|money:돈|map:지도|farm:농장|pulled:당겼다|draw:그리다, 끌다|voice:목소리|seen:보았다 (과거분사)|cold:추운|cried:울었다, 외쳤다|plan:계획|notice:알아차리다, 공지|south:남쪽|sing:노래하다|war:전쟁|ground:땅, 지면|fall:떨어지다, 가을|king:왕|town:마을, 도시|I'll:나는 ~할 것이다|unit:단위|figure:수치, 인물, 모습|certain:확실한, 어떤|field:들판, 분야|travel:여행하다|wood:나무, 목재|fire:불|upon:~위에",
+"done:끝낸, 행해진|English:영어|road:도로, 길|half:절반|ten:열 (10)|fly:날다, 파리|gave:주었다|box:상자|finally:마침내|wait:기다리다|correct:옳은, 수정하다|oh:오 (감탄사)|quickly:빠르게|person:사람|became:~이 되었다|shown:보여준|minutes:분 (시간)|strong:강한|verb:동사|stars:별들|front:앞|feel:느끼다|fact:사실|inches:인치 (길이 단위)|street:거리|decided:결정했다|contain:포함하다|course:과정, 진로|surface:표면|produce:생산하다|building:건물|ocean:대양, 바다|class:수업, 학급|note:메모, 음표|nothing:아무것도 ~않다|rest:휴식, 나머지|carefully:조심스럽게|scientists:과학자들|inside:안쪽에|wheels:바퀴들|stay:머무르다|green:초록색|known:알려진|island:섬|week:주 (7일)|less:더 적은|machine:기계|base:기초, 기지|ago:~전에|stood:서 있었다|plane:비행기, 평면|system:체계, 시스템|behind:~뒤에|ran:달렸다|round:둥근|boat:배, 보트|game:게임, 경기|force:힘, 강요하다|brought:가져왔다|understand:이해하다|warm:따뜻한|common:흔한, 공통의|bring:가져오다|explain:설명하다|dry:마른, 건조한|though:비록 ~일지라도|language:언어|shape:모양|deep:깊은|thousands:수천의|yes:네|clear:맑은, 분명한|equation:방정식|yet:아직|government:정부|filled:가득 찬|heat:열, 가열하다|full:가득 찬|hot:뜨거운|check:확인하다",
+"can't:~할 수 없다|matter:물질, 문제, 중요하다|square:정사각형, 광장|syllables:음절들|perhaps:아마도|bill:계산서, 법안, 부리|felt:느꼈다|suddenly:갑자기|test:시험|direction:방향, 지시|center:중심|farmers:농부들|ready:준비된|anything:무엇이든|divided:나누어진|general:일반적인, 장군|energy:에너지|subject:주제, 과목|Europe:유럽|moon:달|region:지역|return:돌아오다, 반납하다|believe:믿다|dance:춤추다|members:구성원들|picked:골랐다, 땄다|simple:간단한, 단순한|cells:세포들, 칸|paint:칠하다, 물감|mind:마음, 꺼리다|love:사랑하다|cause:원인, ~을 야기하다|rain:비|exercise:운동, 연습|eggs:달걀들|train:기차, 훈련하다|blue:파란색|wish:바라다, 소원|drop:떨어뜨리다, 방울|developed:발달한, 개발했다|window:창문|difference:차이|distance:거리|heart:심장, 마음|site:장소, 부지|sum:합계|summer:여름|wall:벽|forest:숲|probably:아마도|legs:다리들|sat:앉았다|main:주요한|winter:겨울|wide:넓은|written:쓰여진|length:길이|reason:이유|kept:유지했다|interest:흥미, 이자|arms:팔들|brother:형제|race:경주, 인종|present:현재의, 선물|beautiful:아름다운|store:가게, 저장하다|job:직업, 일|edge:가장자리, 끝|past:과거|sign:표지판, 서명하다|record:기록하다, 음반|finished:끝마친|discovered:발견했다|wild:야생의|happy:행복한|beside:~옆에|gone:가버린|sky:하늘|glass:유리, 잔|million:백만|west:서쪽|lay:놓다, 누웠다|weather:날씨|root:뿌리|instruments:도구들, 악기들|meet:만나다|third:세 번째의|months:달, 개월|paragraph:문단|raised:올렸다, 길렀다|represent:나타내다, 대표하다|soft:부드러운|whether:~인지 아닌지|clothes:옷|flowers:꽃들|shall:~할 것이다|teacher:선생님|held:잡았다|describe:묘사하다|drive:운전하다",
+"cross:건너다, 십자가|speak:말하다|solve:해결하다, 풀다|appear:나타나다|metal:금속|son:아들|either:둘 중 어느 하나|ice:얼음|sleep:자다|village:마을|factors:요인들|result:결과|jumped:뛰어올랐다|snow:눈|ride:타다|care:돌봄, 신경 쓰다|floor:바닥, 층|hill:언덕|pushed:밀었다|baby:아기|buy:사다|century:세기 (100년)|outside:바깥쪽|everything:모든 것|tall:키가 큰|already:이미, 벌써|instead:대신에|phrase:구, 어구|soil:흙, 토양|bed:침대|copy:복사하다|free:자유로운, 무료의|hope:희망하다|spring:봄, 용수철|case:경우, 상자|laughed:웃었다|nation:국가|quite:꽤, 상당히|type:유형, 타자 치다|themselves:그들 자신|temperature:온도|bright:밝은|lead:이끌다, 납|everyone:모든 사람|method:방법|section:부분, 구역|lake:호수|iron:철, 다리미|within:~이내에|dictionary:사전|hair:머리카락|age:나이, 시대|amount:양, 총액|scale:규모, 저울, 비늘|pounds:파운드 (무게/화폐)|although:비록 ~일지라도|per:~당, ~마다|broken:부서진|moment:순간|tiny:아주 작은|possible:가능한|gold:금|milk:우유|quiet:조용한|natural:자연의|lot:많음, 부지|stone:돌|act:행동하다, 연기하다|build:짓다|middle:중간|speed:속도|count:세다|consonant:자음|someone:누군가|sail:항해하다|rolled:굴렀다|bear:곰, 견디다|wonder:궁금해하다, 경이|smiled:미소 지었다|angle:각도|fraction:분수, 일부|Africa:아프리카|killed:죽였다|melody:선율, 멜로디|bottom:바닥, 맨 아래|trip:여행|hole:구멍|poor:가난한, 불쌍한|let's:~하자|fight:싸우다|surprise:놀라움|French:프랑스의, 프랑스어|died:죽었다|beat:이기다, 두드리다|exactly:정확히|remain:남다|dress:드레스, 옷을 입다|cat:고양이|couldn't:~할 수 없었다|fingers:손가락들",
+"row:줄, 노를 젓다|least:가장 적은|catch:잡다|climbed:올라갔다|wrote:썼다|shouted:소리쳤다|continued:계속했다|itself:그 자체|else:그 밖의|plains:평원|gas:기체, 가스|England:잉글랜드 (영국)|burning:타고 있는|design:설계, 디자인|joined:합류했다, 연결했다|foot:발, 피트 (단위)|law:법|ears:귀들|you're:너는 ~이다|grew:자랐다|skin:피부, 껍질|valley:계곡|cents:센트 (화폐 단위)|key:열쇠, 핵심|president:대통령, 회장|brown:갈색|trouble:문제, 곤란|cool:시원한, 멋진|cloud:구름|lost:잃어버린|sent:보냈다|symbols:상징들, 기호들|wear:입다, 착용하다|bad:나쁜|save:구하다, 저축하다|experiment:실험|engine:엔진|alone:혼자서|drawing:그림, 그리기|east:동쪽|choose:선택하다|single:단 하나의, 독신의|touch:만지다|information:정보|express:표현하다, 급행의|mouth:입|yard:마당, 야드 (단위)|equal:동등한, 같은|decimal:소수 (수학)|yourself:너 자신|control:통제하다, 조절|practice:연습하다|report:보고서, 보고하다|straight:똑바른|rise:오르다|statement:진술, 성명|stick:막대기, 붙이다|party:파티, 정당|seeds:씨앗들|suppose:가정하다, 생각하다|woman:여성|coast:해안|bank:은행, 강둑|period:기간, 마침표|wire:철사, 전선|pay:지불하다|clean:깨끗한, 청소하다|visit:방문하다|bit:조금, 조각|whose:누구의|received:받았다|garden:정원|please:제발, 기쁘게 하다|strange:이상한, 낯선|caught:잡았다|fell:떨어졌다|team:팀|God:신|captain:선장, 주장|direct:직접적인, 지시하다|ring:반지, 울리다|serve:제공하다, 봉사하다|child:어린이|desert:사막, 버리다|increase:증가하다|history:역사|cost:비용|maybe:아마도|business:사업, 일|separate:분리된, 나누다|break:깨뜨리다, 휴식|uncle:삼촌|hunting:사냥|flow:흐르다|lady:숙녀|students:학생들|human:인간|art:예술|feeling:느낌, 감정",
+"supply:공급하다|corner:모퉁이|electric:전기의|insects:곤충들|crops:농작물들|tone:어조, 음색|hit:치다, 때리다|sand:모래|doctor:의사, 박사|provide:제공하다|thus:따라서, 이와 같이|won't:~하지 않을 것이다|cook:요리하다|bones:뼈들|mall:쇼핑몰|board:판자, 칠판, 탑승하다|modern:현대의|compound:화합물, 복합의|mine:나의 것, 광산|wasn't:~이 아니었다|fit:맞다, 건강한|addition:덧셈, 추가|belong:~에 속하다|safe:안전한, 금고|soldiers:군인들|guess:추측하다|silent:조용한, 침묵하는|trade:무역, 교환하다|rather:오히려, 꽤|compare:비교하다|crowd:군중, 무리|poem:시|enjoy:즐기다|elements:요소들, 원소들|indicate:나타내다, 가리키다|except:~을 제외하고|expect:기대하다, 예상하다|flat:평평한|seven:일곱|interesting:흥미로운|sense:감각, 의미|string:끈, 줄|blow:불다|famous:유명한|value:가치|wings:날개들|movement:움직임, 운동|pole:기둥, 극지방|exciting:신나는|branches:나뭇가지들, 지점|thick:두꺼운|blood:피, 혈액|lie:눕다, 거짓말하다|spot:장소, 점, 발견하다|bell:종|fun:재미|loud:시끄러운|consider:고려하다|suggested:제안했다|thin:얇은, 마른|position:위치, 자세|entered:들어갔다|fruit:과일|tied:묶었다|rich:부유한, 풍부한|dollars:달러 (화폐)|send:보내다|sight:시력, 광경|chief:우두머리, 주요한|Japanese:일본의, 일본어|stream:시냇물, 흐름|planets:행성들|rhythm:리듬|eight:여덟|science:과학|major:주요한, 전공|observe:관찰하다|tube:관, 튜브|necessary:필요한|weight:무게|meat:고기|lifted:들어 올렸다|process:과정, 처리하다|army:군대|hat:모자|property:재산, 특성|particular:특정한|swim:수영하다|terms:용어들, 조건|current:현재의, 해류/전류|park:공원, 주차하다|sell:팔다|shoulder:어깨|industry:산업|wash:씻다|block:블록, 막다|spread:퍼지다, 펼치다|cattle:소 떼|wife:아내|sharp:날카로운",
+"company:회사, 함께 있음|radio:라디오|we'll:우리는 ~할 것이다|action:행동, 조치|capital:수도, 자본|factories:공장들|settled:정착했다, 해결했다|yellow:노란색|isn't:~이 아니다|southern:남쪽의|truck:트럭|fair:공정한, 박람회|printed:인쇄된|wouldn't:~하지 않을 것이다|ahead:앞에, 미리|chance:기회, 가능성|born:태어난|level:수준, 높이|triangle:삼각형|molecules:분자들|France:프랑스|repeated:반복했다|column:기둥, 열|western:서쪽의|church:교회|sister:자매|oxygen:산소|plural:복수형|various:다양한|agreed:동의했다|opposite:반대의|wrong:틀린, 잘못된|chart:도표, 차트|prepared:준비된|pretty:예쁜, 꽤|solution:해결책, 용액|fresh:신선한|shop:가게, 쇼핑하다|suffix:접미사|especially:특히|shoes:신발들|actually:실제로|nose:코|afraid:두려워하는|dead:죽은|sugar:설탕|adjective:형용사|fig:무화과|office:사무실|huge:거대한|gun:총|similar:비슷한|death:죽음|score:점수|forward:앞으로|stretched:뻗었다, 늘렸다|experience:경험|rose:장미, 올랐다|allow:허락하다|fear:두려움|workers:노동자들|Washington:워싱턴|Greek:그리스의, 그리스어|women:여성들|bought:샀다|led:이끌었다|march:행진하다, 3월|northern:북쪽의|create:창조하다, 만들다|British:영국의|difficult:어려운|match:성냥, 경기, 어울리다|win:이기다|doesn't:~하지 않는다|steel:강철|total:전체의, 합계|deal:거래, 다루다|determine:결정하다, 알아내다|evening:저녁|hoe:괭이|rope:밧줄|cotton:목화, 면|apple:사과|details:세부 사항들|entire:전체의|corn:옥수수|substances:물질들|smell:냄새, 냄새 맡다|tools:도구들|conditions:조건들, 상태|cows:소들|track:길, 궤도, 추적하다|arrived:도착했다|located:위치한|sir:선생님, 귀하|seat:좌석|division:나눗셈, 분할|effect:효과, 영향|underline:밑줄 긋다|view:시야, 견해, 보다"
+];
+var POSSTR = "the:det,of:prep,and:conj,a:det,to:prep,in:prep,is:v,you:pron,that:det,it:pron,he:pron,was:v,for:prep,on:prep,are:v,as:conj,with:prep,his:det,they:pron,I:pron,at:prep,be:v,this:det,have:v,from:prep,or:conj,one:num,had:v,by:prep,words:n,but:conj,not:adv,what:pron,all:det,were:v,we:pron,when:conj,your:det,can:v,said:v,there:adv,use:v,an:det,each:det,which:pron,she:pron,do:v,how:adv,their:det,if:conj,will:v,up:adv,other:adj,about:prep,out:adv,many:adj,then:adv,them:pron,these:det,so:conj,some:det,her:det,would:v,make:v,like:prep,him:pron,into:prep,time:n,has:v,look:v,two:num,more:adj,write:v,go:v,see:v,number:n,no:interj,way:n,could:v,people:n,my:det,than:conj,first:adj,water:n,been:v,called:v,who:pron,oil:n,sit:v,now:adv,find:v,long:adj,down:adv,day:n,did:v,get:v,come:v,made:v,may:v,part:n,over:prep,new:adj,sound:n,take:v,only:adv,little:adj,work:n,know:v,place:n,years:n,live:v,me:pron,back:adv,give:v,most:adv,very:adv,after:prep,things:n,our:det,just:adv,name:n,good:adj,sentence:n,man:n,think:v,say:v,great:adj,where:adv,help:v,through:prep,much:adj,before:prep,line:n,right:adj,too:adv,means:v,old:adj,any:det,same:adj,tell:v,boy:n,follow:v,came:v,want:v,show:v,also:adv,around:prep,form:n,three:num,small:adj,set:v,put:v,end:n,does:v,another:det,well:adv,large:adj,must:v,big:adj,even:adv,such:adj,because:conj,turn:v,here:adv,why:adv,ask:v,went:v,men:n,read:v,need:v,land:n,different:adj,home:n,us:pron,move:v,try:v,kind:n,hand:n,picture:n,again:adv,change:v,off:prep,play:v,spell:v,air:n,away:adv,animal:n,house:n,point:n,page:n,letter:n,mother:n,answer:v,found:v,study:v,still:adv,learn:v,should:v,America:n,world:n,high:adj,every:det,near:prep,add:v,food:n,between:prep,own:adj,below:prep,country:n,plant:n,last:adj,school:n,father:n,keep:v,tree:n,never:adv,start:v,city:n,earth:n,eyes:n,light:n,thought:v,head:n,under:prep,story:n,saw:v,left:adj,don't:v,few:det,while:conj,along:prep,might:v,close:v,something:pron,seemed:v,next:adj,hard:adj,open:v,example:n,begin:v,life:n,always:adv,those:det,both:det,paper:n,together:adv,got:v,group:n,often:adv,run:v,important:adj,until:prep,children:n,side:n,feet:n,car:n,mile:n,night:n,walk:v,white:adj,sea:n,began:v,grow:v,took:v,river:n,four:num,carry:v,state:n,once:adv,book:n,hear:v,stop:v,without:prep,second:adj,later:adv,miss:v,idea:n,enough:det,eat:v,face:n,watch:v,far:adv,Indian:adj,really:adv,almost:adv,let:v,above:prep,girl:n,sometimes:adv,mountains:n,cut:v,young:adj,talk:v,soon:adv,list:n,song:n,being:n,leave:v,family:n,it's:v,body:n,music:n,color:n,stand:v,sun:n,questions:n,fish:n,area:n,mark:n,dog:n,horse:n,birds:n,problem:n,complete:adj,room:n,knew:v,since:prep,ever:adv,piece:n,told:v,usually:adv,didn't:v,friends:n,easy:adj,heard:v,order:n,red:adj,door:n,sure:adj,become:v,top:n,ship:n,across:prep,today:adv,during:prep,short:adj,better:adj,best:adj,however:adv,low:adj,hours:n,black:adj,products:n,happened:v,whole:adj,measure:v,remember:v,early:adv,waves:n,reached:v,listen:v,wind:n,rock:n,space:n,covered:v,fast:adj,several:det,hold:v,himself:pron,toward:prep,five:num,step:n,morning:n,passed:v,vowel:n,true:adj,hundred:num,against:prep,pattern:n,numeral:n,table:n,north:n,slowly:adv,money:n,map:n,farm:n,pulled:v,draw:v,voice:n,seen:v,cold:adj,cried:v,plan:n,notice:v,south:n,sing:v,war:n,ground:n,fall:v,king:n,town:n,I'll:v,unit:n,figure:n,certain:adj,field:n,travel:v,wood:n,fire:n,upon:prep,done:adj,English:n,road:n,half:n,ten:num,fly:v,gave:v,box:n,finally:adv,wait:v,correct:adj,oh:interj,quickly:adv,person:n,became:v,shown:v,minutes:n,strong:adj,verb:n,stars:n,front:n,feel:v,fact:n,inches:n,street:n,decided:v,contain:v,course:n,surface:n,produce:v,building:n,ocean:n,class:n,note:n,nothing:pron,rest:n,carefully:adv,scientists:n,inside:prep,wheels:n,stay:v,green:adj,known:adj,island:n,week:n,less:adj,machine:n,base:n,ago:adv,stood:v,plane:n,system:n,behind:prep,ran:v,round:adj,boat:n,game:n,force:n,brought:v,understand:v,warm:adj,common:adj,bring:v,explain:v,dry:adj,though:conj,language:n,shape:n,deep:adj,thousands:num,yes:interj,clear:adj,equation:n,yet:adv,government:n,filled:v,heat:n,full:adj,hot:adj,check:v,can't:v,matter:n,square:n,syllables:n,perhaps:adv,bill:n,felt:v,suddenly:adv,test:n,direction:n,center:n,farmers:n,ready:adj,anything:pron,divided:v,general:adj,energy:n,subject:n,Europe:n,moon:n,region:n,return:v,believe:v,dance:v,members:n,picked:v,simple:adj,cells:n,paint:n,mind:n,love:v,cause:n,rain:n,exercise:n,eggs:n,train:n,blue:adj,wish:v,drop:v,developed:v,window:n,difference:n,distance:n,heart:n,site:n,sum:n,summer:n,wall:n,forest:n,probably:adv,legs:n,sat:v,main:adj,winter:n,wide:adj,written:v,length:n,reason:n,kept:v,interest:n,arms:n,brother:n,race:n,present:adj,beautiful:adj,store:n,job:n,edge:n,past:n,sign:n,record:n,wild:adj,happy:adj,beside:prep,gone:adj,sky:n,million:num,west:n,lay:v,weather:n,root:n,instruments:n,meet:v,third:adj,months:n,paragraph:n,raised:v,represent:v,soft:adj,whether:conj,clothes:n,flowers:n,shall:v,teacher:n,held:v,describe:v,drive:v,cross:v,speak:v,solve:v,appear:v,metal:n,son:n,either:det,ice:n,sleep:v,village:n,factors:n,result:n,jumped:v,snow:n,ride:v,care:n,floor:n,hill:n,pushed:v,baby:n,buy:v,century:n,outside:adv,everything:pron,tall:adj,already:adv,instead:adv,phrase:n,soil:n,bed:n,copy:v,free:adj,hope:v,spring:n,case:n,laughed:v,nation:n,quite:adv,type:n,themselves:pron,temperature:n,bright:adj,lead:v,everyone:pron,method:n,section:n,lake:n,iron:n,within:prep,dictionary:n,hair:n,age:n,amount:n,scale:n,pounds:n,although:conj,per:prep,broken:adj,moment:n,tiny:adj,possible:adj,gold:n,milk:n,quiet:adj,natural:adj,lot:n,stone:n,act:v,build:v,middle:n,speed:n,count:v,consonant:n,someone:pron,sail:v,rolled:v,bear:v,wonder:v,smiled:v,angle:n,fraction:n,Africa:n,killed:v,melody:n,bottom:n,trip:n,hole:n,poor:adj,let's:v,fight:v,surprise:n,French:adj,died:v,beat:v,exactly:adv,remain:v,dress:n,cat:n,couldn't:v,fingers:n,row:v,least:adv,catch:v,climbed:v,wrote:v,shouted:v,continued:v,itself:pron,else:adv,plains:n,gas:n,England:n,burning:adj,design:n,joined:v,foot:n,law:n,ears:n,you're:v,grew:v,skin:n,valley:n,cents:n,key:n,president:n,brown:adj,trouble:n,cool:adj,cloud:n,lost:adj,sent:v,symbols:n,wear:v,bad:adj,save:v,engine:n,alone:adv,drawing:n,east:n,choose:v,single:adj,touch:v,information:n,express:v,mouth:n,yard:n,equal:adj,decimal:n,yourself:pron,control:v,practice:n,report:n,straight:adj,rise:v,statement:n,stick:n,party:n,seeds:n,suppose:v,woman:n,coast:n,bank:n,period:n,wire:n,pay:v,clean:adj,visit:v,bit:n,whose:det,received:v,garden:n,please:v,strange:adj,caught:v,fell:v,team:n,God:n,captain:n,direct:adj,ring:n,serve:v,child:n,desert:n,increase:v,history:n,cost:n,maybe:adv,business:n,separate:adj,break:v,uncle:n,hunting:n,flow:v,lady:n,students:n,human:n,art:n,feeling:n,supply:v,corner:n,electric:adj,insects:n,crops:n,tone:n,hit:v,sand:n,doctor:n,provide:v,thus:adv,won't:v,cook:v,bones:n,mall:n,board:n,modern:adj,compound:n,mine:pron,wasn't:v,fit:adj,addition:n,belong:v,safe:adj,soldiers:n,guess:v,silent:adj,trade:n,rather:adv,compare:v,crowd:n,poem:n,enjoy:v,elements:n,indicate:v,except:prep,expect:v,flat:adj,seven:num,interesting:adj,sense:n,string:n,blow:v,famous:adj,wings:n,movement:n,pole:n,exciting:adj,branches:n,thick:adj,blood:n,lie:v,spot:n,bell:n,loud:adj,consider:v,suggested:v,thin:adj,position:n,entered:v,fruit:n,tied:v,rich:adj,dollars:n,send:v,sight:n,chief:adj,stream:n,planets:n,rhythm:n,eight:num,science:n,major:adj,observe:v,tube:n,necessary:adj,weight:n,meat:n,lifted:v,process:n,army:n,hat:n,property:n,particular:adj,swim:v,terms:n,current:adj,park:n,sell:v,shoulder:n,industry:n,wash:v,block:n,spread:v,cattle:n,wife:n,sharp:adj,company:n,radio:n,we'll:v,action:n,capital:n,factories:n,settled:v,yellow:adj,isn't:v,southern:adj,truck:n,fair:adj,printed:v,wouldn't:v,ahead:adv,chance:n,born:v,level:n,triangle:n,molecules:n,France:n,repeated:v,column:n,western:adj,church:n,sister:n,oxygen:n,plural:adj,various:adj,agreed:v,opposite:adj,wrong:adj,chart:n,prepared:v,pretty:adv,solution:n,fresh:adj,shop:n,suffix:n,especially:adv,shoes:n,actually:adv,nose:n,afraid:adj,dead:adj,sugar:n,adjective:n,fig:n,office:n,huge:adj,gun:n,similar:adj,death:n,score:n,forward:adv,stretched:v,experience:n,rose:n,allow:v,fear:n,workers:n,Washington:n,Greek:adj,women:n,bought:v,led:v,march:v,northern:adj,create:v,British:adj,difficult:adj,match:n,win:v,doesn't:v,steel:n,total:adj,deal:n,determine:v,evening:n,hoe:n,rope:n,cotton:n,apple:n,details:n,entire:adj,corn:n,substances:n,smell:n,tools:n,conditions:n,cows:n,track:n,arrived:v,located:v,sir:n,seat:n,division:n,effect:n,underline:v,view:n";
+var POSMAP = {};
+POSSTR.split(",").forEach(function(x){ var p = x.indexOf(":"); POSMAP[x.slice(0, p)] = x.slice(p + 1); });
+var EXSTR = "the:The sun is hot.|of:A cup of water.|and:I like cats and dogs.|a:I have a dog.|to:I go to school.|in:The cat is in the box.|is:She is happy.|you:You are my friend.|that:That is my bike.|it:It is big.|he:He is tall.|was:It was a fun day.|for:This is for you.|on:The book is on the desk.|are:We are friends.|as:She is as tall as me.|with:I play with my dog.|his:This is his hat.|they:They like to swim.|I:I like pizza.|at:I am at home.|be:Please be quiet.|this:This is my pen.|have:I have a red bike.|from:I got a gift from Mom.|or:Do you want tea or milk?|one:I have one cat.|had:I had lunch.|by:The book is by the bed.|words:I can read big words.|but:I want to play but I am tired.|not:I am not sad.|what:What is that?|all:All of us came.|were:We were at the park.|we:We play at school.|when:I smile when I am happy.|your:This is your bag.|can:I can run fast.|said:Mom said yes.|there:The bus is there.|use:I use a pen to write.|an:I see an apple.|each:Each kid has a bag.|which:Which hat is yours?|she:She likes art.|do:I do my homework.|how:How are you?|their:Their house is big.|if:Call me if you need help.|will:I will go home.|up:Look up at the sky.|other:I like other games too.|about:This book is about animals.|out:Let's go out to play.|many:I have many toys.|then:First eat, then play.|them:I like them.|these:These are my shoes.|so:I am hungry, so I eat.|some:Some kids like math.|her:I like her bike.|would:I would like a cookie.|make:I can make a cake.|like:I like red.|him:I know him.|into:Walk into the room.|time:It is time to eat.|has:She has a cat.|look:Look at the bird!|two:I have two hands.|more:I want more milk.|write:I write my name.|go:Let's go!|see:I can see the moon.|number:Five is a number.|no:No, thank you.|way:This is the way home.|could:Could you help me?|people:Many people like music.|my:This is my bag.|than:This is bigger than that.|first:I am first in line.|water:I drink water.|been:I have been here.|called:My dog is called Max.|who:Who is that?|oil:Mom uses oil to cook.|sit:Please sit down.|now:Come here now.|find:I can find my hat.|long:The rope is long.|down:Sit down, please.|day:Today is a nice day.|did:What did you do?|get:I get a bike.|come:Come here!|made:I made a card.|may:May I go out?|part:I eat part of the apple.|over:The bird flew over the tree.|new:I have a new bike.|sound:I hear a loud sound.|take:Take my hand.|only:I have only one cat.|little:I have a little dog.|work:Dad goes to work.|know:I know you.|place:This is a fun place.|years:I am nine years old.|live:We live in a house.|me:Give it to me.|back:Come back soon.|give:Give me the ball.|most:I like cats most.|very:It is very hot.|after:We play after school.|things:I have many things.|our:This is our home.|just:I just got here.|name:My name is Ayun.|good:Good job!|sentence:Read this sentence.|man:The man is tall.|think:I think it is fun.|say:Say hi to Mom.|great:What a great day!|where:Where is my hat?|help:Can you help me?|through:We walk through the park.|much:I drink too much milk.|before:Wash your hands before lunch.|line:Stand in a line.|right:Turn right at the store.|too:I am tall too.|means:Red means stop.|old:My grandma is old.|any:Do you have any gum?|same:We have the same bag.|tell:Tell me a story.|boy:The boy is my friend.|follow:Follow me!|came:She came to my house.|want:I want a snack.|show:Show me your drawing.|also:I also like pasta.|around:We walk around the lake.|form:Fill in the form.|three:I have three pens.|small:The mouse is small.|set:Set the table.|put:Put the toy in the box.|end:The game is at the end.|does:What does she like?|another:Give me another cookie.|well:She sings well.|large:The elephant is large.|must:You must wear a hat.|big:The dog is big.|even:I can even swim.|such:Such a nice day!|because:I smile because I am happy.|turn:Turn the page.|here:Come here.|why:Why is the sky blue?|ask:I ask Mom for help.|went:We went to the park.|men:Two men are at the store.|read:I read a book.|need:I need water.|land:The plane will land soon.|different:My shoes are different colors.|home:I go home after school.|us:Come with us.|move:Move your chair.|try:Try the cake!|kind:She is very kind.|hand:Wave your hand.|picture:I draw a picture.|again:Let's play again!|change:Change your shoes.|off:Turn off the light.|play:Let's play tag.|spell:I can spell my name.|air:I breathe the fresh air.|away:Go away!|animal:A cat is an animal.|house:My house is red.|point:Point to the sun.|page:Turn the page.|letter:I write a letter.|mother:My mother is nice.|answer:Please answer my question.|found:I found my keys.|study:I study at night.|still:I am still here.|learn:I learn new words.|should:You should brush your teeth.|America:America is my home country.|world:The world is big.|high:The bird is high in the sky.|every:I brush my teeth every day.|near:The park is near my house.|add:Add two and two.|food:Pizza is my favorite food.|between:The cat is between the chairs.|own:I have my own room.|below:The fish is below the boat.|country:Korea is my country.|plant:I water the plant.|last:I am last in line.|school:I go to school.|father:My father is at work.|keep:Keep your room clean.|tree:The tree is tall.|never:I never eat bugs.|start:Let's start the game.|city:New York is a big city.|earth:We live on Earth.|eyes:I have two eyes.|light:Turn on the light.|thought:I thought of a new game.|head:I wear a hat on my head.|under:The dog is under the bed.|story:Read me a story.|saw:I saw a bird.|left:Turn left at the corner.|don't:I don't like bugs.|few:I have a few friends.|while:I read while I eat.|along:We walk along the river.|might:It might rain today.|close:Close the door.|something:I see something red.|seemed:She seemed happy.|next:Next, we eat lunch.|hard:This math is hard.|open:Open the box.|example:For example, a dog is an animal.|begin:Let's begin!|life:Life is fun.|always:I always brush my teeth.|those:Those are my shoes.|both:I like both cats and dogs.|paper:I draw on paper.|together:We play together.|got:I got a new hat.|group:A group of kids is playing.|often:I often read books.|run:I run every morning.|important:Sleep is important.|until:Wait until I come.|children:The children play outside.|side:Stand at my side.|feet:I wear shoes on my feet.|car:Dad drives a car.|mile:The park is one mile away.|night:I sleep at night.|walk:I walk to school.|white:Snow is white.|sea:We swim in the sea.|began:The game began at noon.|grow:Plants grow in the sun.|took:She took my pen.|river:Fish swim in the river.|four:I have four wheels.|carry:I carry my bag.|state:Texas is a big state.|once:I went there once.|book:I read a book.|hear:I hear the birds.|stop:Stop at the light.|without:I can't go without a hat.|second:I am second in line.|later:See you later!|miss:I miss my dog.|idea:I have a good idea.|enough:I have enough food.|eat:I eat an apple.|face:Wash your face.|watch:I watch TV.|far:The moon is far.|Indian:An Indian boy plays here.|really:I really like it.|almost:It is almost time.|let:Let me help you.|above:The bird is above the tree.|girl:The girl is my friend.|sometimes:Sometimes I eat rice.|mountains:The mountains are tall.|cut:Cut the paper.|young:The kitten is young.|talk:Let's talk.|soon:We will eat soon.|list:Make a list.|song:I like this song.|being:Being kind is good.|leave:Leave the room.|family:I love my family.|it's:It's a sunny day.|body:My body is strong.|music:I like music.|color:My favorite color is blue.|stand:Please stand up.|sun:The sun is hot.|questions:I have questions.|fish:The fish swims.|area:This area is big.|mark:Make a mark.|dog:My dog is brown.|horse:The horse runs fast.|birds:Birds can fly.|problem:I solved the problem.|complete:Finish and complete your work.|room:My room is clean.|knew:I knew the answer.|since:I have been here since morning.|ever:Have you ever seen a whale?|piece:A piece of cake, please.|told:She told me a joke.|usually:I usually eat lunch at noon.|didn't:I didn't eat my lunch.|friends:My friends like to play.|easy:This game is easy.|heard:I heard a dog bark.|order:Put the books in order.|red:The apple is red.|door:Close the door.|sure:I am sure.|become:I want to become a doctor.|top:Put it on top.|ship:A big ship is in the sea.|across:We walk across the street.|today:Today is Sunday.|during:I sleep during the night.|short:This pencil is short.|better:I feel better now.|best:You are the best!|however:It is raining; we play anyway.|low:The shelf is low.|black:The cat is black.|hours:I study for two hours.|products:We buy products at the store.|happened:What happened?|whole:I ate the whole cake.|measure:Measure the table.|remember:I remember my dream.|early:I wake up early.|waves:The waves are big.|reached:We reached the top.|listen:Listen to the bird.|wind:The wind is strong.|rock:I found a rock.|space:The rocket goes to space.|covered:The table is covered with paper.|fast:The car is fast.|several:I have several toys.|hold:Hold my hand.|himself:He cut himself.|toward:Walk toward the door.|five:I have five fingers.|step:Take one step.|morning:Good morning!|passed:The bus passed by.|vowel:A is a vowel.|true:That is true.|hundred:A hundred is a big number.|against:Lean against the wall.|pattern:I see a pattern.|numeral:Five is a numeral.|table:Put the food on the table.|north:North is up on a map.|slowly:Walk slowly.|money:I save my money.|map:Look at the map.|farm:Cows live on a farm.|pulled:I pulled the wagon.|draw:I draw a cat.|voice:I like her voice.|seen:I have seen a whale.|cold:It is cold outside.|cried:The baby cried.|plan:Make a plan.|notice:Notice the tree.|south:South is down on a map.|sing:I sing a song.|war:War is sad.|ground:Sit on the ground.|fall:Leaves fall in fall.|king:The king has a crown.|town:I live in a small town.|I'll:I'll help you.|unit:A foot is a unit.|figure:Draw a figure.|certain:I am certain.|field:We play in the field.|travel:We travel by car.|wood:The table is made of wood.|fire:Fire is hot.|upon:The cat sat upon the bed.|done:My homework is done.|English:I speak English.|road:The car is on the road.|half:I ate half the apple.|ten:I have ten toes.|fly:Birds can fly.|gave:Mom gave me a hug.|box:The toy is in a box.|finally:We finally got home.|wait:Wait for me.|correct:Your answer is correct.|oh:Oh, look!|quickly:Come quickly!|person:She is a nice person.|became:The caterpillar became a butterfly.|shown:The picture was shown.|minutes:Wait five minutes.|strong:I am strong.|verb:Run is a verb.|stars:I see many stars.|front:I sit at the front.|feel:I feel happy.|fact:It is a fact.|inches:The pencil is six inches long.|street:I live on this street.|decided:I decided to play.|contain:The box contains toys.|course:Of course!|surface:The water's surface is calm.|produce:Farms produce food.|building:The building is tall.|ocean:The ocean is big.|class:I am in class.|note:I wrote a note.|nothing:There is nothing here.|rest:I rest after lunch.|carefully:Walk carefully.|scientists:Scientists study stars.|inside:The toy is inside the box.|wheels:The bike has two wheels.|stay:Please stay here.|green:Grass is green.|known:This song is known.|island:We go to the island.|week:There are seven days in a week.|less:I have less food.|machine:The washing machine is loud.|base:Put it on the base.|ago:I was a baby long ago.|stood:I stood up.|plane:The plane flies high.|system:The system works well.|behind:The cat is behind the door.|ran:I ran to the bus.|round:The ball is round.|boat:We ride a boat.|game:Let's play a game.|force:Use force to open it.|brought:I brought my lunch.|understand:I understand the rule.|warm:The soup is warm.|common:Cats are common pets.|bring:Please bring your pen.|explain:Explain your idea.|dry:My shirt is dry.|though:Though it rained, we played.|language:Korean is a language.|shape:A circle is a shape.|deep:The pool is deep.|thousands:Thousands of stars are here.|yes:Yes, I can.|clear:The sky is clear.|equation:Two plus two is an equation.|yet:I am not done yet.|government:The government helps people.|filled:The cup is filled with milk.|heat:Heat the soup.|full:My cup is full.|hot:The tea is hot.|check:Check your work.|can't:I can't find my shoes.|matter:Everything is matter.|square:A box is a square.|syllables:Ba-na-na has three syllables.|perhaps:Perhaps it will rain.|bill:Pay the bill.|felt:I felt cold.|suddenly:Suddenly, the lights went out.|test:The test is today.|direction:Go in this direction.|center:Stand in the center.|farmers:Farmers grow food.|ready:Are you ready?|anything:Do you need anything?|divided:Divided by two.|general:This is a general idea.|energy:The sun gives energy.|subject:Math is my subject.|Europe:Europe is across the ocean.|moon:The moon is bright.|region:This region is hot.|return:Return the book.|believe:I believe you.|dance:Let's dance!|members:The club members sing.|picked:I picked a flower.|simple:The game is simple.|cells:Cells are very small.|paint:I paint with blue.|mind:Keep it in mind.|love:I love my dog.|cause:What is the cause?|rain:The rain is wet.|exercise:Exercise is good.|eggs:I eat two eggs.|train:The train is long.|blue:The sky is blue.|wish:I wish for a bike.|drop:Don't drop it.|developed:The city developed fast.|window:Open the window.|difference:What is the difference?|distance:The distance is far.|heart:My heart is happy.|site:This is a fun site.|sum:The sum is ten.|summer:I swim in summer.|wall:Hang it on the wall.|forest:Bears live in the forest.|probably:It will probably rain.|legs:My legs are long.|sat:She sat down.|main:The main road is big.|winter:Snow falls in winter.|wide:The road is wide.|written:The name is written here.|length:What is the length?|reason:What is the reason?|kept:I kept my toy.|interest:I have an interest in art.|arms:I lift my arms.|brother:My brother is nice.|race:We run a race.|present:I give you a present.|beautiful:The flower is beautiful.|store:We go to the store.|job:Dad has a good job.|edge:Stand at the edge.|past:I think of the past.|sign:Read the sign.|record:I record my voice.|wild:The wild cat ran.|happy:I am happy.|beside:Sit beside me.|gone:The snow is gone.|sky:The sky is blue.|west:The sun sets in the west.|lay:Lay the book down.|weather:The weather is nice.|root:The root is under the tree.|instruments:A drum is an instrument.|meet:Nice to meet you.|third:I am third in line.|months:There are twelve months.|paragraph:Read the paragraph.|raised:I raised my hand.|represent:Our flag represents our country.|soft:The pillow is soft.|whether:I don't know whether it rains.|clothes:I wear clothes.|flowers:The flowers are pretty.|shall:Shall we go?|teacher:My teacher is kind.|held:I held the cup.|describe:Describe your dog.|drive:I drive my car.|cross:Cross the street.|speak:I speak a little Korean.|solve:I solve the puzzle.|appear:A star will appear.|metal:A spoon is metal.|son:He is my son.|either:Either one is fine.|ice:The ice is cold.|sleep:I sleep at night.|village:The village is quiet.|factors:Size is one factor.|result:The result is good.|jumped:The frog jumped.|snow:Snow is white.|ride:I ride a horse.|care:Take care of your toy.|floor:The floor is clean.|hill:Run up the hill.|pushed:I pushed the door.|baby:The baby is sleeping.|buy:I buy milk.|century:A century is 100 years.|outside:Play outside.|everything:Everything is ready.|tall:The tree is tall.|already:I already ate.|instead:Eat fruit instead.|phrase:Good morning is a phrase.|soil:Plants grow in soil.|bed:I sleep in my bed.|copy:Copy the word.|free:The game is free.|hope:I hope it is sunny.|spring:Flowers bloom in spring.|case:In this case, we go.|laughed:We laughed a lot.|nation:Korea is a nation.|quite:It is quite cold.|type:What type of cake?|themselves:They made themselves a cake.|temperature:The temperature is hot.|bright:The sun is bright.|lead:Lead the way.|everyone:Everyone likes cake.|method:This is a good method.|section:Read this section.|lake:We swim in the lake.|iron:The pan is iron.|within:Finish within an hour.|dictionary:Look it up in the dictionary.|hair:My hair is long.|age:What is your age?|amount:A small amount of milk.|scale:Weigh on the scale.|pounds:The bag is two pounds.|although:Although it is cold, I play.|per:Two cookies per child.|broken:The toy is broken.|moment:Wait a moment.|tiny:The ant is tiny.|possible:It is possible to fly.|gold:The ring is gold.|milk:I drink milk.|quiet:Please be quiet.|natural:Trees are natural.|lot:I have a lot of toys.|stone:I found a stone.|act:Act like a king.|build:Let's build a house.|middle:Stand in the middle.|speed:The bike has speed.|count:Count to ten.|consonant:B is a consonant.|someone:Someone is at the door.|sail:We sail on the sea.|rolled:The ball rolled.|bear:A bear is big.|wonder:I wonder why.|smiled:She smiled at me.|angle:A corner makes an angle.|fraction:One half is a fraction.|Africa:Africa is a big continent.|killed:Don't kill the bug.|melody:The melody is nice.|bottom:The fish is at the bottom.|trip:We went on a trip.|hole:A hole is in the sock.|poor:The poor dog is sick.|let's:Let's go!|fight:Don't fight.|surprise:A surprise party!|French:French is a language.|died:The leaf died.|beat:Beat the eggs.|exactly:Exactly right!|remain:Remain calm.|dress:She wears a red dress.|cat:The cat is soft.|couldn't:I couldn't find it.|fingers:I have ten fingers.|row:Row the boat.|least:I want the least.|catch:Catch the ball.|climbed:I climbed the tree.|wrote:I wrote my name.|shouted:She shouted hello.|continued:We continued to play.|itself:The cat cleaned itself.|else:Someone else is here.|plains:The plains are flat.|gas:The car needs gas.|England:England is in Europe.|burning:The burning candle is warm.|design:I like this design.|joined:I joined the club.|foot:My foot is small.|law:We follow the law.|ears:Cats have ears.|you're:You're my friend.|grew:The plant grew.|skin:My skin is soft.|valley:A river runs in the valley.|cents:A penny is one cent.|key:Find the key.|president:The president speaks.|brown:The bear is brown.|trouble:Don't get in trouble.|cool:The water is cool.|cloud:A cloud is in the sky.|lost:I lost my pen.|sent:I sent a card.|symbols:Hearts are symbols of love.|wear:I wear a hat.|bad:The food is bad.|save:Save your money.|engine:The car engine is loud.|alone:I play alone.|drawing:My drawing is nice.|east:The sun rises in the east.|choose:Choose a book.|single:I have a single pencil.|touch:Don't touch the fire.|information:I need information.|express:Express your feelings.|mouth:Open your mouth.|yard:We play in the yard.|equal:Two halves are equal.|decimal:0.5 is a decimal.|yourself:Be yourself.|control:Control your toys.|practice:Practice makes perfect.|report:I wrote a report.|straight:Walk straight.|rise:The sun will rise.|statement:That is a true statement.|stick:Pick up a stick.|party:Let's have a party.|seeds:Plant the seeds.|suppose:Suppose it's sunny.|woman:The woman is nice.|coast:We walk on the coast.|bank:We go to the bank.|period:Put a period at the end.|wire:The wire is long.|pay:I pay for lunch.|clean:Keep it clean.|visit:We visit Grandma.|bit:I want a bit of cake.|whose:Whose bag is this?|received:I received a gift.|garden:We grow carrots in the garden.|please:Please help me.|strange:That is a strange bug.|caught:I caught a fish.|fell:The leaf fell down.|team:Our team won.|God:God is good.|captain:The captain is brave.|direct:Take the direct road.|ring:She wears a ring.|serve:Serve the food.|child:A child is young.|desert:A camel lives in the desert.|increase:Increase the speed.|history:I like history.|cost:What is the cost?|maybe:Maybe we can go.|business:Dad has a business.|separate:Put them in separate boxes.|break:Don't break the cup.|uncle:My uncle is funny.|hunting:Hunting is not for me.|flow:The river will flow.|lady:The lady is nice.|students:The students are happy.|human:I am a human.|art:I like art.|feeling:I have a good feeling.|supply:Supply the food.|corner:Stand in the corner.|electric:An electric fan is on.|insects:Ants are insects.|crops:Farms grow crops.|tone:Use a happy tone.|hit:Don't hit the ball.|sand:I play in the sand.|doctor:The doctor is nice.|provide:The store provides food.|thus:Thus, we went home.|won't:I won't be late.|cook:I cook eggs.|bones:Dogs like bones.|mall:We go to the mall.|board:Write on the board.|modern:The house is modern.|compound:Water is a compound.|mine:This toy is mine.|wasn't:It wasn't cold.|fit:The shoes fit.|addition:One plus one is addition.|belong:This belongs to me.|safe:I feel safe.|soldiers:Soldiers stand tall.|guess:Guess the answer.|silent:The room is silent.|trade:We trade cards.|rather:I'd rather play.|compare:Compare the two cups.|crowd:A crowd is at the game.|poem:I read a poem.|enjoy:I enjoy my lunch.|elements:Oxygen is an element.|indicate:Arrows indicate the way.|except:I like all fruit except lemon.|expect:I expect a gift.|flat:The table is flat.|seven:I have seven pencils.|interesting:This book is interesting.|sense:It makes sense.|string:Tie the string.|blow:Blow out the candle.|famous:The singer is famous.|wings:Birds have wings.|movement:I see movement.|pole:The pole is tall.|exciting:The game is exciting.|branches:The birds sit on branches.|thick:The book is thick.|blood:Blood is red.|lie:Don't lie.|spot:This is my spot.|bell:Ring the bell.|loud:The music is loud.|consider:Consider this idea.|suggested:She suggested a game.|thin:The paper is thin.|position:Sit in this position.|entered:I entered the room.|fruit:Apples are fruit.|tied:I tied my shoes.|rich:The king is rich.|dollars:I have five dollars.|send:I send a letter.|sight:The sight is nice.|chief:The chief is here.|stream:A stream runs nearby.|planets:Earth is a planet.|rhythm:I clap to the rhythm.|eight:I have eight legs.|science:I like science.|major:It is a major event.|observe:I observe the bird.|tube:A tube is long.|necessary:Water is necessary.|weight:What is the weight?|meat:I eat meat.|lifted:I lifted the box.|process:Learning is a process.|army:The army is strong.|hat:I wear a hat.|property:This land is my property.|particular:I like this particular toy.|swim:I swim in the pool.|terms:I know the terms.|current:The current is fast.|park:We play at the park.|sell:I sell lemonade.|shoulder:Put your hand on my shoulder.|industry:The car industry is big.|wash:I wash my hands.|block:A block of wood.|spread:Spread the jam.|cattle:Cattle eat grass.|wife:My wife is kind.|sharp:The knife is sharp.|company:The company is big.|radio:I listen to the radio.|we'll:We'll go home soon.|action:Take action now.|capital:Seoul is the capital.|factories:Factories make cars.|settled:We settled in a new home.|yellow:The sun is yellow.|isn't:It isn't cold.|southern:The southern part is warm.|truck:The truck is big.|fair:The game was fair.|printed:The book was printed.|wouldn't:I wouldn't go.|ahead:Go ahead.|chance:I have a chance.|born:I was born in May.|level:This is level one.|triangle:A triangle has three sides.|molecules:Water has molecules.|France:France is in Europe.|repeated:She repeated the word.|column:A column is tall.|western:The western sky is pink.|church:We go to church.|sister:My sister is nice.|oxygen:We breathe oxygen.|plural:Cats is plural.|various:I have various toys.|agreed:We agreed to play.|opposite:Hot is the opposite of cold.|wrong:That answer is wrong.|chart:Read the chart.|prepared:I prepared lunch.|pretty:The flower is pretty.|solution:This is the solution.|fresh:The bread is fresh.|shop:I shop for food.|suffix:Add a suffix to a word.|especially:I like pizza, especially cheese pizza.|shoes:My shoes are new.|actually:Actually, I am tall.|nose:I smell with my nose.|afraid:I am not afraid.|dead:The leaf is dead.|sugar:I put sugar in tea.|adjective:Big is an adjective.|fig:A fig is a fruit.|office:Dad works in an office.|huge:The whale is huge.|gun:Don't touch the toy gun.|similar:Our shoes are similar.|death:The bug's death was sad.|score:What is the score?|forward:Move forward.|stretched:I stretched my arms.|experience:This is a good experience.|rose:The rose is red.|allow:Mom will allow it.|fear:I have no fear.|workers:The workers build houses.|Washington:Washington is a city.|Greek:Greek is a language.|women:The women are kind.|bought:I bought a toy.|led:She led the team.|march:We march in the parade.|northern:The northern part is cold.|create:Create a picture.|British:The British king is famous.|difficult:This math is difficult.|match:Light the match.|win:I want to win.|doesn't:It doesn't rain today.|steel:The bridge is steel.|total:The total is ten.|deal:It's a deal!|determine:Determine the answer.|evening:We eat at evening.|hoe:The farmer uses a hoe.|rope:Pull the rope.|cotton:My shirt is cotton.|apple:I eat an apple.|details:Tell me the details.|entire:I ate the entire pie.|corn:I eat corn.|substances:Water is a substance.|smell:The flower has a nice smell.|tools:Use the tools.|conditions:The weather conditions are good.|cows:The cows are in the field.|track:Run on the track.|arrived:We arrived at noon.|located:The park is located here.|sir:Yes, sir.|seat:Sit in your seat.|division:Division is math.|effect:The sun has a warm effect.|underline:Underline the word.|view:The view is nice.";
+var EXMAP = {};
+EXSTR.split("|").forEach(function(x){ var p = x.indexOf(":"); if (p > 0) EXMAP[x.slice(0, p)] = x.slice(p + 1); });
+var DATA = [];
+STAGES.forEach(function(s, si){ s.split('|').forEach(function(e){ var p = e.indexOf(':'); if (p > 0) DATA.push([e.slice(0, p), e.slice(p + 1), si + 1, "", EXMAP[e.slice(0, p)] || "", POSMAP[e.slice(0, p)] || ""]); }); });
+// 같은 영단어가 여러 번 나오면 처음 것만 사용
+var ALL = [];
+(function(){ var seen = {}; DATA.forEach(function(w){ if (!seen[w[0]]) { seen[w[0]] = true; ALL.push(w); } }); })();
+var ALL_FULL = ALL.slice();
+function findW(en){ for (var i=0;i<ALL.length;i++){ if (ALL[i][0] === en) return ALL[i]; } return null; }
+var PL = {n:"명사 (noun)", v:"동사 (verb)", adj:"형용사 (adjective)", adv:"부사 (adverb)", prep:"전치사 (preposition)", pron:"대명사 (pronoun)", conj:"접속사 (conjunction)", interj:"감탄사 (interjection)", det:"한정사 (determiner)", num:"수사 (number)"};
+var ENPL = {n:"noun", v:"verb", adj:"adjective", adv:"adverb", prep:"preposition", pron:"pronoun", conj:"conjunction", interj:"interjection", det:"determiner", num:"number"};
+function posLabel(en){ var w = findW(en); return w ? (ENPL[w[5]] || "") : ""; }
+
+var QKEY, HKEY, SKEY, MKEY, PKEY, PROF = "";
+function setProfile(p){ PROF = p; QKEY = "eng-quiz-questions-v1-"+p; HKEY = "eng-quiz-history-v1-"+p; SKEY = "eng-quiz-stars-v1-"+p; MKEY = "eng-quiz-medals-v1-"+p; PKEY = "eng-quiz-poop-v1-"+p; ALL = p === "seojin" ? ALL_FULL.filter(function(w){ return w[2] >= 5 && w[2] <= 8; }) : ALL_FULL.slice(); try { localStorage.setItem("eng-quiz-profile-v1", p); } catch(e){} }
+
+
+
+
+var QN = 20;
+var S = {cal:new Date(), selDay:"", view:"splash", list:[], res:[], i:0, score:0, wrong:[], answered:false, chosen:-1, isRight:false, retry:false, fresh:0, doneAt:"", copyMsg:""};
+
+function loadJSON(k, d){ try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(d)); } catch(e){ return d; } }
+function saveJSON(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+function loadProg(){ return loadJSON(QKEY, {}); }
+function isSeen(p, en){ return !!(p[en] && p[en].t > 0); }
+function studiedCount(){ var p = loadProg(); return ALL.filter(function(w){ return isSeen(p, w[0]); }).length; }
+function shuffle(a){ a = a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+var VOICE = null;
+function pickVoice(){
+  try {
+    var vs = speechSynthesis.getVoices().filter(function(v){ return /^en[-_]US/i.test(v.lang); });
+    var pref = ["Samantha", "Ava", "Allison", "Susan", "Zoe", "Alex", "Karen"];
+    var best = null;
+    pref.forEach(function(name){ if (!best) vs.forEach(function(v){ if (!best && v.name.indexOf(name) >= 0) best = v; }); });
+    VOICE = best || vs[0] || null;
+  } catch(e){ VOICE = null; }
+}
+try { speechSynthesis.onvoiceschanged = pickVoice; } catch(e){}
+function speak(t){
+  try {
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(t);
+    u.lang = "en-US";
+    if (VOICE) u.voice = VOICE;
+    u.rate = 0.9; u.pitch = 1.0;
+    speechSynthesis.speak(u);
+  } catch(e){}
+}
+
+function pickQuestions(n){
+  var p = loadProg();
+  var unseen = shuffle(ALL.filter(function(w){ return !isSeen(p, w[0]); }));
+  var seen = shuffle(ALL.filter(function(w){ return isSeen(p, w[0]); }));
+  return shuffle(unseen.concat(seen).slice(0, n));
+}
+
+function buildItems(pool){
+  return pool.map(function(w){
+    var used = {}; used[w[1]] = true;
+    var others = [];
+    shuffle(ALL).forEach(function(x){
+      if (others.length < 4 && !used[x[1]]) { used[x[1]] = true; others.push(x[1]); }
+    });
+    return {en:w[0], ko:w[1], grade:w[2], opts:shuffle([w[1]].concat(others)).concat(["모르겠어"])};
+  });
+}
+
+function startSession(pool, retry){
+  var p = loadProg();
+  S.fresh = pool.filter(function(w){ return !isSeen(p, w[0]); }).length;
+  S.list = buildItems(pool);
+  S.res = [];
+  S.i = 0; S.score = 0; S.wrong = []; S.answered = false; S.chosen = -1; S.retry = retry; S.view = "quiz";
+  render();
+  speak(S.list[0].en);
+}
+
+function pick(k){
+  if (S.answered) return;
+  var q = S.list[S.i];
+  S.answered = true; S.chosen = k;
+  S.isRight = (q.opts[k] === q.ko);
+  S.res[S.i] = S.isRight;
+  if (S.isRight) S.score++; else S.wrong.push([q.en, q.ko, q.grade]);
+  var p = loadProg();
+  var prev = p[q.en] || {t:0, c:0};
+  p[q.en] = {t: prev.t + 1, c: prev.c + (S.isRight ? 1 : 0)};
+  saveJSON(QKEY, p);
+  next();
+}
+
+function dateKey(d){ return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+
+function next(){
+  if (!S.answered) return;
+  if (S.i + 1 < S.list.length){
+    S.i++; S.answered = false; S.chosen = -1;
+    var idx = S.i;
+    render();
+    setTimeout(function(){ if (S.view === "quiz" && S.i === idx) speak(S.list[idx].en); }, 2000);
+  } else {
+    var d = new Date();
+    S.doneAt = d.toLocaleDateString("ko-KR") + " " + d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
+    var h = loadJSON(HKEY, []);
+    var nowD = new Date();
+    h.push({k: dateKey(nowD), t: nowD.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}), d: S.doneAt, n:S.list.length, s:S.score, f:S.fresh, r:S.retry ? "복습" : "일반", items: S.list.map(function(q, i){ return {en:q.en, ko:q.ko, ok:!!S.res[i]}; })});
+    saveJSON(HKEY, h.slice(-30));
+    autoBackup();
+    var wN = S.wrong.length; var mk = wN === 0 ? "gold" : wN <= 3 ? "silver" : wN <= 5 ? "bronze" : "poop";
+    var mm = loadJSON(MKEY, {}); if (!S.retry){ mm[mk] = (mm[mk] || 0) + 1; saveJSON(MKEY, mm); } S.medal = S.retry ? "" : mk;
+    if (!S.retry){ try { localStorage.setItem(PKEY, mk === "poop" ? "1" : "0"); } catch(e){} }
+    var nowK = dateKey(nowD);
+    var todayN = h.filter(function(x){ return x.k === nowK; }).length;
+    var perfect = S.score === S.list.length;
+    var perfectToday = h.filter(function(x){ return x.k === nowK && x.s === x.n && x.r !== "복습"; }).length; var gain = (!S.retry && perfect && perfectToday >= 2) ? 1 : 0; S.perfectToday = perfectToday;
+    saveJSON(SKEY, loadJSON(SKEY, 0) + gain);
+    S.starGain = gain; S.starBoost = todayN >= 2; S.starPerfect = perfect;
+    S.view = "result"; render();
+  }
+}
+
+function vPick(){
+  return '<div style="text-align:center;padding-top:8vh"><div style="font-size:56px">🌈</div><h1>누가 공부할까요?</h1><div class="sub">이름을 누르면 그 아이의 공부 기록으로 시작해요</div><button class="primary" data-act="pick_p" data-p="ayun" style="margin-top:20px">👧 아윤이 (전체 단어)</button><button class="primary" data-act="pick_p" data-p="seojin" style="margin-top:12px;background:#2e9e5b;border-color:#2e9e5b">👦 서진이 (3학년 수준 단어)</button></div>';
+}
+function vSplash(){
+  return '<div style="text-align:center;padding-top:30vh"><div style="font-size:56px;margin-bottom:8px">🎈🌈⭐</div><div class="small" style="margin-bottom:12px">환영합니다</div><div style="font-size:34px;font-weight:800;line-height:1.35">Ayun/Seojin<br>미국인 만들기 프로젝트</div></div>';
+}
+
+function calHTML(){
+  var hist = loadJSON(HKEY, []);
+  var byDay = {};
+  hist.forEach(function(r, ix){ r.ix = ix; if (r.k){ (byDay[r.k] = byDay[r.k] || []).push(r); } });
+  var y = S.cal.getFullYear(), m = S.cal.getMonth();
+  var first = new Date(y, m, 1).getDay();
+  var days = new Date(y, m+1, 0).getDate();
+  var todayK = dateKey(new Date());
+  if (!S.selDay) S.selDay = todayK;
+  var names = ["일","월","화","수","목","금","토"];
+  var h = '<div class="card"><div class="calhead"><button data-act="calprev">◀</button><strong>'+y+'년 '+(m+1)+'월</strong><button data-act="calnext">▶</button></div>';
+  h += '<div class="calgrid">';
+  names.forEach(function(n){ h += '<div class="dow">'+n+'</div>'; });
+  for (var i=0;i<first;i++) h += '<div></div>';
+  for (var d=1; d<=days; d++){
+    var k = y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    var rs = byDay[k] || [];
+    var cls = 'day' + (k===S.selDay?' sel':'') + (k===todayK?' today':'');
+    var mark = rs.length ? '<div class="sc">'+rs[rs.length-1].s+'/'+rs[rs.length-1].n+'</div>' : '';
+    h += '<button class="'+cls+'" data-act="day" data-k="'+k+'"><span>'+d+'</span>'+mark+'</button>';
+  }
+  h += '</div>';
+  var sel = byDay[S.selDay] || [];
+  h += '<div class="dayinfo"><div class="label">'+S.selDay+' 📅 학습 결과</div>';
+  if (!sel.length) h += '<div class="small">이 날은 시험 기록이 없어요.</div>';
+  sel.forEach(function(r){
+    var wrong = (r.items || []).filter(function(x){ return !x.ok; });
+    h += '<div class="row" data-act="rec" data-ix="'+r.ix+'" style="cursor:pointer"><span>'+r.t+' · '+r.r+'</span><strong>'+r.s+' / '+r.n+'</strong></div>';
+    h += '<div class="small" style="margin:4px 0 10px">' + (wrong.length ? '틀린 단어: ' + wrong.map(function(x){ return x.en + ' (' + x.ko + ')'; }).join(', ') : '모두 맞았어요') + '</div>';
+  });
+  h += '</div></div>';
+  return h;
+}
+
+function vHome(){
+  var p = loadProg();
+  var studied = studiedCount(), total = ALL.length, pct = total ? Math.round(studied / total * 100) : 0;
+  var h = '<h1>🌈 영단어 놀이터 🌈</h1><div class="sub">미국 초등 필수 영단어 1,000(Fry Sight Words)을 섞어서 풀어요. 하루 20문제씩 전체 단어를 공부해 보세요.</div>';
+  h += '<div class="card"><div class="label">🏫 Elementary School 필수 단어</div><div class="big">학습 / 전체: '+studied+' / '+total+'</div>';
+  h += '<div class="progress"><div style="width:'+pct+'%"></div></div><div class="small">'+pct+'% 공부 완료 (한 번이라도 푼 단어 기준)</div>';
+  h += '<button class="primary" data-act="start">🚀 단어 시험 시작 (오늘 '+QN+'문제)</button></div>';
+  var todayK0 = dateKey(new Date()); var todayCnt = loadJSON(HKEY, []).filter(function(x){ return x.k === todayK0; }).length;
+  h += '<div class="card" style="text-align:center"><div style="font-size:20px;font-weight:800">🚀 별 부스터 모드</div><div class="small" style="margin-top:6px">같은 날 만점 2번 이상이면 ⭐+1</div><div class="small" style="margin-top:6px;color:var(--accent);font-weight:700">오늘 시험 '+todayCnt+'번 · '+(todayCnt>=1?'한 번 더 풀면 부스터 ⭐ 추가!':'오늘 첫 시험을 시작해 보세요!')+'</div></div>';
+  h += '<div class="card" style="text-align:center"><div class="label" style="margin:0 0 6px">⭐ 모은 별 · 🏅 메달 모음</div><div class="big" style="margin:0;font-size:22px">'+medalCounts()+'</div><div class="small" style="margin-top:8px">틀린 개수에 따라: 만점 🥇 · 1~3개 🥈 · 4~5개 🥉 · 6개 이상 💩</div></div>';
+  h += calHTML();
+  var hist = loadJSON(HKEY, []);
+  h += '<div class="card"><div class="label">📝 최근 기록 (누르면 결과지)</div>';
+  if (!hist.length) h += '<div class="small">아직 기록이 없어요. 첫 번째 시험을 시작해 보세요!</div>';
+  else hist.map(function(r, ix){ r.ix = ix; return r; }).slice(-8).reverse().forEach(function(r){
+    h += '<div class="row" data-act="rec" data-ix="'+r.ix+'" style="cursor:pointer"><span>'+r.d+'</span><span class="ko">'+r.r+' · 새 단어 '+r.f+'개</span><strong>'+r.s+' / '+r.n+'</strong></div>';
+  });
+  h += '</div>';
+  if (!S.resetArmed){
+    h += '<button class="ghost" data-act="reset" style="color:#b33a36;margin-top:24px">기록 초기화 (진척도·달력 모두 삭제)</button>';
+  } else {
+    h += '<div class="card" style="margin-top:24px"><div class="label">비밀번호를 입력하세요</div><input id="rpw" type="password" inputmode="numeric" style="font-size:18px;padding:12px;width:100%;border-radius:12px;border:2px solid var(--line)"><div class="small" style="color:#b33a36;margin:8px 0">'+(S.resetErr||'')+'</div><button class="primary" data-act="reset" style="background:#d9534f;border-color:#d9534f">초기화 실행</button><button class="ghost" data-act="resetcancel">취소</button></div>';
+  }
+  if (!S.showBK) h += '<button class="ghost" data-act="togglebk" style="margin-top:16px;min-height:40px;font-size:14px;color:var(--sub);border-color:var(--line)">💾 백업·복원 (보호자용)</button>';
+  else h += '<div class="card" style="margin-top:16px;padding:14px"><div class="label">💾 기록 백업 / 복원</div><button class="ghost" data-act="togglebk" style="min-height:36px;font-size:13px;padding:4px 10px;margin:0 0 8px">접기</button><div class="small">백업 내용을 길게 눌러 전체 선택 후 복사해서 메모 앱에 저장해 두세요.</div><button class="ghost" data-act="backup">백업 내용 보기</button>'+(S.backupText ? '<textarea readonly style="width:100%;height:120px;font-size:12px;margin-top:8px;border-radius:12px;padding:8px">'+S.backupText+'</textarea>' : '')+'<div class="small" style="margin-top:12px">복원: 저장해 둔 백업 내용을 아래 칸에 붙여 넣고 복원하기를 누르세요.</div><input type="file" id="rsFile" accept=".json,application/json" style="margin-top:8px;width:100%"><textarea id="rsTxt" placeholder="여기에 백업 내용을 붙여 넣으세요" style="width:100%;height:80px;font-size:12px;margin-top:6px;border-radius:12px;padding:8px"></textarea><button class="primary" data-act="restore">복원하기</button><div class="small" style="color:#b33a36;margin-top:6px">'+(S.restoreMsg||'')+'</div></div>';
+  h += '<button class="ghost" data-act="switch" style="margin-top:12px">👤 다른 아이로 바꾸기</button>';
+  return h;
+}
+
+function vQuiz(){
+  var q = S.list[S.i], n = S.list.length;
+  var pct = Math.round(S.i / n * 100);
+  var h = '<div class="small">'+(S.retry?'복습 · ':'')+'문제 '+(S.i+1)+' / '+n+' · 맞은 개수 '+S.score+' · 전체 진척 '+studiedCount()+' / '+ALL.length+'</div>';
+  h += '<div class="progress"><div style="width:'+pct+'%"></div></div>';
+  h += '<div class="card"><div class="word">'+q.en+'</div><span class="lvl">🎈 Level '+q.grade+(posLabel(q.en) ? ' · '+posLabel(q.en) : '')+'</span><button class="speak" data-act="speak" data-en="'+q.en+'">🔊 다시 듣기</button><div class="opts">';
+  for (var k=0; k<q.opts.length; k++){
+    var o = q.opts[k], c = 'opt';
+    if (S.answered){
+      if (o === q.ko) c += ' right';
+      else if (k === S.chosen) c += ' wrong';
+    }
+    h += '<button class="'+c+'" data-act="pick" data-idx="'+k+'" '+(S.answered?'disabled':'')+'>'+(k+1)+'. '+o+'</button>';
+  }
+  h += '</div><div class="fb">';
+  if (S.answered) h += S.isRight ? '<span class="ok">정답! 🎉</span>' : '<span class="no">아쉬워요. 정답은 '+q.ko+'</span>';
+  h += '</div></div>';
+  return h;
+}
+
+function vResult(){
+  var n = S.list.length, s = S.score, pct = Math.round(s / n * 100);
+  var msg = pct >= 90 ? "아주 잘했어요! 🎉" : pct >= 70 ? "좋아요! 조금만 더 해볼까요?" : "괜찮아요. 틀린 단어를 다시 공부해 봐요.";
+  var h = '<h1>🏆 시험 결과</h1><div class="sub">'+(S.retry?'복습':'일반')+' · 새로 공부한 단어 '+S.fresh+'개</div>';
+  h += '<div class="card"><div class="score">'+s+' / '+n+'</div><div class="msg">'+msg+' ('+pct+'점)</div>';
+  h += '<div class="msg" style="font-size:24px;font-weight:800">'+medalLabel(S.medal)+'</div>';
+  if (0) h += '<div class="msg" style="font-size:24px;font-weight:800">⭐ 만점! 별 1개 획득 — 총 '+loadJSON(SKEY, 0)+'개</div>';
+  h += '<div class="msg" style="font-size:24px;font-weight:800">'+(S.retry ? '⭐ 복습은 보상이 없어요' : '⭐ 별 +'+S.starGain+' 획득!')+' 총 '+loadJSON(SKEY, 0)+'개</div>';
+  h += '<div class="small" style="text-align:center;margin-bottom:8px">백업: '+(S.backupStatus||'확인 중')+'</div>';
+  h += '<div class="small" style="text-align:center;margin-bottom:8px">'+(S.starPerfect?'오늘 만점 '+S.perfectToday+'번째 ':'')+'</div>';
+  h += '<div class="small" style="text-align:center;margin-bottom:8px">전체 진척 '+studiedCount()+' / '+ALL.length+' 단어</div>';
+  if (S.wrong.length){
+    h += '<div class="label" style="margin-top:20px">틀린 단어 ('+S.wrong.length+'개)</div>';
+    S.wrong.forEach(function(w){
+      h += '<div class="row"><span><strong>'+w[0]+'</strong> <span class="ko">'+w[1]+' · Level '+w[2]+'</span></span><button data-act="speak" data-en="'+w[0]+'">🔊 다시 듣기</button></div>';
+    });
+    h += '<button class="primary" data-act="retry">틀린 단어만 다시 풀기</button>';
+  } else {
+    h += '<div class="msg" style="margin-top:14px">모두 맞았어요! 완벽해요 ⭐</div>';
+  }
+  h += '<button class="ghost" data-act="printview">📄 인쇄용 결과지 보기</button>';
+  h += '<button class="ghost" data-act="home" style="color:var(--ink);border-color:var(--line)">처음으로</button></div>';
+  return h;
+}
+
+function vPrint(){
+  var n = S.list.length;
+  var h = '<div class="no-print" style="display:flex;gap:10px;margin-bottom:14px"><button style="flex:1" data-act="result">← 결과로</button><button style="flex:1" data-act="copy">📋 텍스트 복사</button></div>';
+  if (S.copyMsg) h += '<div class="small no-print" style="margin-bottom:10px">'+S.copyMsg+'</div>';
+  h += '<div class="card sheet"><h2>🌟 영단어 시험 결과지</h2><div class="small">'+(S.retry?'복습 · ':'')+S.grade_label()+' · '+S.doneAt+' · 맞은 개수 '+S.score+' / '+n+'</div>';
+  h += '<table><tr><th class="c">시험결과</th><th>단어</th><th>뜻</th><th>발음</th><th>예문</th></tr>';
+  S.list.forEach(function(q, idx){
+    var w = findW(q.en) || [q.en, q.ko, q.grade, "", "", ""];
+    h += '<tr><td class="c">'+(S.res[idx] ? 'O' : 'X')+'</td><td><b>'+q.en+'</b><div class="lv">Level '+q.grade+(posLabel(q.en) ? ' · '+posLabel(q.en) : '')+'</div></td><td>'+q.ko+'</td><td>'+w[3]+'</td><td class="ex">'+w[4]+'</td></tr>';
+  });
+  h += '</table>';
+  if (S.wrong.length){ h += '<div class="label" style="margin-top:14px">틀린 단어 ('+S.wrong.length+'개)</div>'; S.wrong.forEach(function(w){ h += '<div class="small">'+w[0]+' — '+w[1]+'</div>'; }); }
+  h += '</div>';
+  h += '<div class="small no-print" style="margin-top:8px">인쇄는 아이패드 공유 버튼(↑)에서 「프린트」를 선택하세요.</div>';
+  return h;
+}
+
+function plainText(){
+  var lines = ["영단어 시험 결과지 · " + S.doneAt + " · " + S.score + "/" + S.list.length];
+  S.list.forEach(function(q, idx){
+    var w = findW(q.en) || [q.en, q.ko, q.grade, "", "", ""];
+    lines.push((S.res[idx] ? "O" : "X") + "\t" + q.en + "\t" + q.ko + "\t" + w[3] + "\t" + w[4]);
+  });
+  return lines.join("\n");
+}
+
+S.grade_label = function(){
+  var gs = {};
+  S.list.forEach(function(q){ gs[q.grade] = true; });
+  return Object.keys(gs).sort().map(function(g){ return "Level " + g; }).join(", ");
+};
+
+function makeBackupObj(){ return {v:1, p:PROF, q:loadJSON(QKEY, {}), h:loadJSON(HKEY, []), s:loadJSON(SKEY, 0), m:loadJSON(MKEY, {}), k:localStorage.getItem(PKEY)}; }
+async function autoBackup(){
+  var st;
+  try {
+    if (!window.claude || !window.claude.use) { st = "이 화면에서는 파일 저장 기능을 쓸 수 없어요"; }
+    else {
+      var DLx = await window.claude.use("downloads");
+      if (!DLx) { st = "파일 저장 권한이 없어요"; }
+      else {
+        var nm = (PROF === "seojin" ? "Seojin" : "Ayun") + "_backup_" + dateKey(new Date()) + ".json";
+        var res = await DLx.save({filename: nm, data: JSON.stringify(makeBackupObj())});
+        st = "저장 요청 완료 (" + nm + ")" + (res && res.ok === false ? " - 거절됨" : "");
+      }
+    }
+  } catch(e){ st = "오류: " + (e && e.message ? e.message : String(e)); }
+  S.backupStatus = st;
+  if (S.view === "result") render();
+}
+function medalLabel(k){ var t = {gold:"🥇 금별 1개 획득! (만점)", silver:"🥈 은별 1개 획득! (1~3개 틀림)", bronze:"🥉 동별 1개 획득! (4~5개 틀림)", poop:"💩 똑 1개 획득... (6개 이상 틀림)"}; return t[k] || ""; }
+function medalCounts(){ var m = loadJSON(MKEY, {}); return '⭐ '+loadJSON(SKEY, 0)+'개   🥇 '+(m.gold||0)+'   🥈 '+(m.silver||0)+'   🥉 '+(m.bronze||0)+'   💩 '+(m.poop||0); }
+function render(){
+  var poopOn = localStorage.getItem(PKEY) === "1";
+  document.body.classList.toggle("poop", poopOn);
+  var pf = document.getElementById("poopfield");
+  if (poopOn && !pf){ pf = document.createElement("div"); pf.id = "poopfield"; var ps = ""; for (var pi = 0; pi < 60; pi++){ ps += '<span style="position:absolute;left:' + (Math.random()*100).toFixed(1) + '%;top:' + (Math.random()*100).toFixed(1) + '%;font-size:' + (18 + Math.floor(Math.random()*24)) + 'px;opacity:.35;transform:rotate(' + Math.floor(Math.random()*360) + 'deg);animation:pfloat ' + (4 + Math.floor(Math.random()*5)) + 's ease-in-out ' + (Math.random()*3).toFixed(1) + 's infinite alternate">💩</span>'; } pf.innerHTML = ps; document.body.appendChild(pf); }
+  if (!poopOn && pf){ pf.remove(); }
+  var v;
+  if (!PROF) v = vPick(); else if (S.view === "splash") v = vSplash();
+  else if (S.view === "home") v = vHome();
+  else if (S.view === "quiz") v = vQuiz();
+  else if (S.view === "print") v = vPrint();
+  else v = vResult();
+  document.getElementById("app").innerHTML = v;
+}
+
+document.addEventListener("change", function(e){
+  if (e.target && e.target.id === "rsFile" && e.target.files && e.target.files[0]){
+    var fr = new FileReader();
+    fr.onload = function(){ var t = document.getElementById("rsTxt"); if (t) t.value = fr.result; S.restoreMsg = "파일을 불러왔어요. 복원하기를 눌러주세요"; };
+    fr.readAsText(e.target.files[0]);
+  }
+});
+document.getElementById("app").addEventListener("click", function(e){
+  var el = e.target.closest("[data-act]");
+  if (!el || el.disabled) return;
+  var a = el.getAttribute("data-act");
+  if (a === "calprev"){ S.cal = new Date(S.cal.getFullYear(), S.cal.getMonth()-1, 1); render(); }
+  else if (a === "calnext"){ S.cal = new Date(S.cal.getFullYear(), S.cal.getMonth()+1, 1); render(); }
+  else if (a === "day"){ S.selDay = el.getAttribute("data-k"); render(); }
+  else if (a === "start"){ startSession(pickQuestions(QN), false); }
+  else if (a === "speak"){ speak(el.getAttribute("data-en")); }
+  else if (a === "pick"){ pick(+el.getAttribute("data-idx")); }
+  else if (a === "next"){ next(); }
+  else if (a === "retry"){ startSession(S.wrong.slice(), true); }
+  else if (a === "reset"){
+    if (!S.resetArmed){ S.resetArmed = true; S.resetErr = ""; render(); }
+    else { var pw = document.getElementById("rpw"); if (pw && pw.value === "1234"){ try { localStorage.removeItem(QKEY); localStorage.removeItem(HKEY); } catch(e){} S.resetArmed = false; S.resetErr = ""; S.selDay = ""; render(); } else { S.resetErr = "비밀번호가 맞지 않아요"; render(); } }
+  }
+  else if (a === "rec"){
+    var rr = loadJSON(HKEY, [])[+el.getAttribute("data-ix")];
+    if (rr){
+      S.list = rr.items.map(function(x){ return {en:x.en, ko:x.ko, grade:(findW(x.en)||[0,0,1])[2]}; });
+      S.res = rr.items.map(function(x){ return x.ok; });
+      S.score = rr.s; S.doneAt = rr.d; S.retry = rr.r === "복습";
+      S.wrong = rr.items.filter(function(x){ return !x.ok; }).map(function(x){ return [x.en, x.ko, (findW(x.en)||[0,0,1])[2]]; });
+      S.view = "print"; S.copyMsg = ""; render();
+    }
+  }
+  else if (a === "resetcancel"){ S.resetArmed = false; S.resetErr = ""; render(); }
+  else if (a === 'backup'){ S.backupText = JSON.stringify({v:1, p:PROF, q:loadJSON(QKEY, {}), h:loadJSON(HKEY, []), s:loadJSON(SKEY, 0), m:loadJSON(MKEY, {}), k:localStorage.getItem(PKEY)}); S.restoreMsg = ''; render(); }
+  else if (a === 'restore'){
+    var rt = document.getElementById('rsTxt'); var raw = rt ? rt.value.trim() : '';
+    try {
+      var d = JSON.parse(raw);
+      if (!d || d.v !== 1 || d.p !== PROF) { S.restoreMsg = '이 아이의 백업이 아니에요'; }
+      else { saveJSON(QKEY, d.q || {}); saveJSON(HKEY, d.h || []); saveJSON(SKEY, d.s || 0); saveJSON(MKEY, d.m || {}); try { if (d.k) localStorage.setItem(PKEY, d.k); } catch(e){} S.restoreMsg = '복원했어요!'; S.backupText = ''; }
+    } catch(e){ S.restoreMsg = '백업 내용이 올바르지 않아요'; }
+    render();
+  }
+  else if (a === 'togglebk'){ S.showBK = !S.showBK; render(); }
+  else if (a === "pick_p"){ setProfile(el.getAttribute("data-p")); S.view = "home"; render(); }
+  else if (a === "switch"){ try { localStorage.removeItem("eng-quiz-profile-v1"); } catch(e){} PROF = ""; S.view = "home"; render(); }
+  else if (a === "home"){ S.view = "home"; render(); }
+  else if (a === "printview"){ S.view = "print"; S.copyMsg = ""; render(); }
+  else if (a === "result"){ S.view = "result"; render(); }
+  else if (a === "copy"){
+    var text = plainText();
+    var msg = "복사를 하지 못했어요. 아래 내용을 직접 길게 눌러 복사해 주세요.";
+    try {
+      navigator.clipboard.writeText(text).then(function(){ S.copyMsg = "결과 텍스트를 복사했어요."; render(); }, function(){ S.copyMsg = msg; render(); });
+    } catch(err){ S.copyMsg = msg; render(); }
+  }
+});
+
+var savedP = null; try { savedP = localStorage.getItem("eng-quiz-profile-v1"); } catch(e){}
+if (savedP) setProfile(savedP);
+pickVoice();
+render();
+setTimeout(function(){ if (S.view === "splash"){ S.view = "home"; render(); } }, 3000);
+</script>
+</body>
+</html>
