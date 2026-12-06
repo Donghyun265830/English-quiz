@@ -289,12 +289,12 @@ function buildItems(pool){
   });
 }
 
-function startSession(pool, retry){
+function startSession(pool, retry, wrongTest){
   var p = loadProg();
   S.fresh = pool.filter(function(w){ return !isSeen(p, w[0]); }).length;
   S.list = buildItems(pool);
   S.res = [];
-  S.i = 0; S.score = 0; S.wrong = []; S.answered = false; S.chosen = -1; S.retry = retry; S.view = "quiz";
+  S.i = 0; S.score = 0; S.wrong = []; S.answered = false; S.chosen = -1; S.retry = retry; S.wrongTest = !!wrongTest; S.view = "quiz";
   render();
   speak(S.list[0].en);
 }
@@ -327,7 +327,7 @@ function next(){
     S.doneAt = d.toLocaleDateString("ko-KR") + " " + d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
     var h = loadJSON(HKEY, []);
     var nowD = new Date();
-    h.push({k: dateKey(nowD), t: nowD.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}), d: S.doneAt, n:S.list.length, s:S.score, f:S.fresh, r:S.retry ? "복습" : "일반", items: S.list.map(function(q, i){ return {en:q.en, ko:q.ko, ok:!!S.res[i]}; })});
+    h.push({k: dateKey(nowD), t: nowD.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"}), d: S.doneAt, n:S.list.length, s:S.score, f:S.fresh, r:S.retry ? "복습" : (S.wrongTest ? "오답재시험" : "일반"), items: S.list.map(function(q, i){ return {en:q.en, ko:q.ko, ok:!!S.res[i]}; })});
     saveJSON(HKEY, h.slice(-30));
     autoBackup();
     var wbook = loadJSON(WKEY, {});
@@ -478,6 +478,7 @@ function vWrong(){
     h += '<table><tr><th>단어</th><th>뜻</th><th class="c">횟수</th><th>마지막</th></tr>';
     arr.forEach(function(x){ h += '<tr><td><b>'+x.en+'</b><div class="lv">Level '+x.g+(posLabel(x.en) ? ' · '+posLabel(x.en) : '')+'</div></td><td>'+x.ko+'</td><td class="c">'+x.n+'</td><td>'+x.last+'</td></tr>'; });
     h += '</table>';
+    if (arr.length > 20) h += '<button class="primary no-print" data-act="wrongtest" style="background:#e8590c;border-color:#e8590c">🔁 틀린 단어 재시험 (20문제 · 별·메달 받기)</button>';
     h += '<button class="primary no-print" data-act="wrongretry">이 단어들 다시 풀기</button>';
   }
   h += '</div>';
@@ -542,6 +543,8 @@ function vHome(){
     h += '<div class="row" data-act="rec" data-ix="'+r.ix+'" style="cursor:pointer"><span>'+r.d+'</span><span class="ko">'+r.r+' · 새 단어 '+r.f+'개</span><strong>'+r.s+' / '+r.n+'</strong></div>';
   });
   h += '</div>';
+  var wrongN = Object.keys(loadJSON(WKEY, {})).length;
+  if (wrongN > 20) h += '<button class="primary" data-act="wrongtest" style="background:#e8590c;border-color:#e8590c;margin-top:12px">🔁 틀린 단어 재시험 (누적 '+wrongN+'개 중 20문제) · 별·메달 받기</button>';
   h += '<button class="ghost" data-act="wrongview" style="margin-top:12px">❌ 누적 틀린 단어 보기</button>';
   if (!S.resetArmed){
     h += '<button class="ghost" data-act="reset" style="color:#b33a36;margin-top:24px">기록 초기화 (진척도·달력 모두 삭제)</button>';
@@ -577,7 +580,7 @@ function vQuiz(){
 function vResult(){
   var n = S.list.length, s = S.score, pct = Math.round(s / n * 100);
   var msg = pct >= 90 ? "아주 잘했어요! 🎉" : pct >= 70 ? "좋아요! 조금만 더 해볼까요?" : "괜찮아요. 틀린 단어를 다시 공부해 봐요.";
-  var h = '<h1>🏆 시험 결과</h1><div class="sub">'+(S.retry?'복습':'일반')+' · 새로 공부한 단어 '+S.fresh+'개</div>';
+  var h = '<h1>🏆 시험 결과</h1><div class="sub">'+(S.retry?'복습':(S.wrongTest?'오답 재시험':'일반'))+' · 새로 공부한 단어 '+S.fresh+'개</div>';
   h += '<div class="card"><div class="score">'+s+' / '+n+'</div><div class="msg">'+msg+' ('+pct+'점)</div>';
   h += '<div class="msg" style="font-size:24px;font-weight:800">'+medalLabel(S.medal)+'</div>';
   if (0) h += '<div class="msg" style="font-size:24px;font-weight:800">⭐ 만점! 별 1개 획득 — 총 '+loadJSON(SKEY, 0)+'개</div>';
@@ -716,6 +719,7 @@ document.getElementById("app").addEventListener("click", function(e){
   else if (a === "switch"){ try { localStorage.removeItem("eng-quiz-profile-v1"); } catch(e){} PROF = ""; S.view = "home"; render(); }
   else if (a === "wrongview"){ S.view = "wrong"; render(); }
   else if (a === "wrongprint"){ window.print(); }
+  else if (a === "wrongtest"){ var wl = shuffle(Object.keys(loadJSON(WKEY, {})).map(function(en){ return findW(en); }).filter(Boolean)).slice(0, QN); if (wl.length) startSession(wl, false, true); }
   else if (a === "wrongretry"){ var pl = Object.keys(loadJSON(WKEY, {})).map(function(en){ return findW(en); }).filter(Boolean); if (pl.length) startSession(pl, true); }
   else if (a === "home"){ S.view = "home"; render(); }
   else if (a === "printview"){ S.view = "print"; S.copyMsg = ""; render(); }
