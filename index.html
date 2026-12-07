@@ -576,7 +576,7 @@ function vHome(){
 function vQuiz(){
   var q = S.list[S.i], n = S.list.length;
   var pct = Math.round(S.i / n * 100);
-  var h = '<div class="small">'+(S.retry?'복습 · ':'')+'문제 '+(S.i+1)+' / '+n+' · 맞은 개수 '+S.score+' · 전체 진척 '+studiedCount()+' / '+ALL.length+'</div>';
+  var h = '<button class="ghost" data-act="quithome" style="min-height:40px;font-size:15px;margin-bottom:8px">← 뒤로 (처음으로)</button><div class="small">'+(S.retry?'복습 · ':'')+'문제 '+(S.i+1)+' / '+n+' · 맞은 개수 '+S.score+' · 전체 진척 '+studiedCount()+' / '+ALL.length+'</div>';
   h += '<div class="progress"><div style="width:'+pct+'%"></div></div>';
   h += '<div class="card"><div class="word">'+q.en+'</div><span class="lvl">🎈 Level '+q.grade+(posLabel(q.en) ? ' · '+posLabel(q.en) : '')+'</span><button class="speak" data-act="speak" data-en="'+q.en+'">🔊 다시 듣기</button><div class="opts">';
   for (var k=0; k<q.opts.length; k++){
@@ -739,6 +739,7 @@ document.getElementById("app").addEventListener("click", function(e){
   else if (a === "wrongtest"){ var wl = shuffle(Object.keys(loadJSON(WKEY, {})).map(function(en){ return findW(en); }).filter(Boolean)).slice(0, QN); if (wl.length) startSession(wl, false, true); }
   else if (a === "wrongretry"){ var pl = Object.keys(loadJSON(WKEY, {})).map(function(en){ return findW(en); }).filter(Boolean); if (pl.length) startSession(pl, true); }
   else if (a === "home"){ S.view = "home"; render(); }
+  else if (a === "quithome"){ S.view = "home"; S.answered = false; render(); }
   else if (a === "printview"){ S.view = "print"; S.copyMsg = ""; render(); }
   else if (a === "result"){ S.view = "result"; render(); }
   else if (a === "copy"){
