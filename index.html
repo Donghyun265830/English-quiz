@@ -344,9 +344,10 @@ function next(){
     var regKeys = {}; h.forEach(function(x){ if (x.r !== "복습") regKeys[x.k] = true; });
     var streakDays = 0; var cur = new Date(); while (regKeys[dateKey(cur)]) { streakDays++; cur.setDate(cur.getDate() - 1); }
     var firstToday = !S.retry && todayRuns.length === 1;
-    var attendG = firstToday ? 1 : 0;
+    var attendG = firstToday ? 0.5 : 0;
     var streakG = firstToday ? (streakDays % 7 === 0 ? 2 : streakDays === 3 ? 1 : 0) : 0;
-    var gain = attendG + streakG;
+    var perfectG = (!S.retry && wN === 0) ? 0.5 : 0;
+    var gain = attendG + perfectG + streakG;
     S.streak = streakDays;
     saveJSON(SKEY, loadJSON(SKEY, 0) + gain);
     S.starGain = gain; S.starBoost = todayN >= 2; S.starPerfect = !S.retry;
@@ -539,7 +540,7 @@ function vHome(){
   var todayK0 = dateKey(new Date()); var todayCnt = loadJSON(HKEY, []).filter(function(x){ return x.k === todayK0; }).length;
   var boostHist = loadJSON(HKEY, []); var rk = {}; boostHist.forEach(function(x){ if (x.r !== "복습") rk[x.k] = true; });
   var sdays = 0, scur = new Date(); while (rk[dateKey(scur)]) { sdays++; scur.setDate(scur.getDate() - 1); }
-  h += '<div class="card" style="text-align:center"><div style="font-size:20px;font-weight:800">🚀 별 부스터 모드</div><div class="small" style="margin-top:10px;text-align:left;line-height:1.7">⭐ 매일 첫 시험 완료 → 1개<br>⭐ 3일 연속 공부 → 1개<br>⭐ 7일 연속 공부 → 2개 (이후 7일마다 2개)</div><div class="small" style="margin-top:10px;color:var(--accent);font-weight:700">'+(todayCnt>=1?'오늘 출석 완료 ✅':'오늘 첫 시험을 완료하면 ⭐ 1개!')+' · 현재 연속 공부 '+sdays+'일</div></div>';
+  h += '<div class="card" style="text-align:center"><div style="font-size:20px;font-weight:800">🚀 별 부스터 모드</div><div class="small" style="margin-top:10px;text-align:left;line-height:1.7">⭐ 매일 첫 시험 완료 → 0.5개<br>⭐ 만점(금메달) → 0.5개<br>⭐ 3일 연속 공부 → 1개<br>⭐ 7일 연속 공부 → 2개 (이후 7일마다 2개)</div><div class="small" style="margin-top:10px;color:var(--accent);font-weight:700">'+(todayCnt>=1?'오늘 출석 완료 ✅':'오늘 첫 시험을 완료하면 ⭐ 0.5개!')+' · 현재 연속 공부 '+sdays+'일</div></div>';
   h += '<div class="card" style="text-align:center"><div class="label" style="margin:0 0 6px">⭐ 모은 별 · 🏅 메달 모음</div><div class="big" style="margin:0;font-size:22px">'+medalCounts()+'</div><div class="small" style="margin-top:8px">틀린 개수에 따라: 만점 🥇 · 1~3개 🥈 · 4~5개 🥉 · 6개 이상 💩</div></div>';
   h += calHTML();
   var hist = loadJSON(HKEY, []);
