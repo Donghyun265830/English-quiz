@@ -273,9 +273,13 @@ function speak(t){
 
 function pickQuestions(n){
   var p = loadProg();
-  var unseen = shuffle(ALL.filter(function(w){ return !isSeen(p, w[0]); }));
-  var seen = shuffle(ALL.filter(function(w){ return isSeen(p, w[0]); }));
-  return shuffle(unseen.concat(seen).slice(0, n));
+  var wrongWords = shuffle(Object.keys(loadJSON(WKEY, {})).map(function(en){ return findW(en); }).filter(Boolean));
+  var wrongPick = wrongWords.slice(0, Math.floor(n / 2));
+  var used = {}; wrongPick.forEach(function(w){ used[w[0]] = true; });
+  var rest = ALL.filter(function(w){ return !used[w[0]]; });
+  var unseen = shuffle(rest.filter(function(w){ return !isSeen(p, w[0]); }));
+  var seen = shuffle(rest.filter(function(w){ return isSeen(p, w[0]); }));
+  return shuffle(wrongPick.concat(unseen.concat(seen).slice(0, n - wrongPick.length)));
 }
 
 function buildItems(pool){
@@ -332,7 +336,7 @@ function next(){
     autoBackup();
     var wbook = loadJSON(WKEY, {});
     S.list.forEach(function(q, i){ if (!S.res[i]){ var e = wbook[q.en] || {n:0}; e.n++; e.ko = q.ko; e.g = q.grade; e.last = dateKey(new Date()); wbook[q.en] = e; } });
-    if (S.wrongTest) S.list.forEach(function(q, i){ if (S.res[i]) delete wbook[q.en]; });
+    S.list.forEach(function(q, i){ if (S.res[i]) delete wbook[q.en]; });
     saveJSON(WKEY, wbook);
     var wN = S.wrong.length; var mk = wN === 0 ? "gold" : wN <= 3 ? "silver" : wN <= 5 ? "bronze" : "poop";
     var mm = loadJSON(MKEY, {}); if (!S.retry){ mm[mk] = (mm[mk] || 0) + 1; saveJSON(MKEY, mm); } S.medal = S.retry ? "" : mk;
