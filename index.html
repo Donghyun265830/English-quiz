@@ -229,13 +229,52 @@ STAGES.forEach(function(s, si){ s.split('|').forEach(function(e){ var p = e.inde
 var ALL = [];
 (function(){ var seen = {}; DATA.forEach(function(w){ if (!seen[w[0]]) { seen[w[0]] = true; ALL.push(w); } }); })();
 var ALL_FULL = ALL.slice();
+// 서진이 주간 스펠링 단어 (Oct 21 ~ Dec 8 시험표). 서진이 프로필에만 추가
+var WEEKLY = [
+  ["careful","조심하는",3,"케어풀","Please be careful.","adj"],
+  ["scaring","겁주는, 무섭게 하는",3,"스케어링","You are scaring me!","v"],
+  ["unfair","불공평한",3,"언페어","That is unfair!","adj"],
+  ["airport","공항",3,"에어포트","We go to the airport.","n"],
+  ["explorer","탐험가",3,"익스플로러","I am an explorer!","n"],
+  ["creator","만든 사람",3,"크리에이터","He is the creator of the game.","n"],
+  ["shouted","소리쳤다",3,"샤우티드","He shouted, “Goal!”","v"],
+  ["countdown","거꾸로 숫자 세기",3,"카운트다운","Start the countdown!","n"],
+  ["crowded","사람이 많은, 붐비는",3,"크라우디드","The bus is crowded.","adj"],
+  ["flowering","꽃이 피는",3,"플라워링","The tree is flowering.","adj"],
+  ["unclear","분명하지 않은",3,"언클리어","The map is unclear.","adj"],
+  ["nearest","가장 가까운",3,"니어리스트","Where is the nearest park?","adj"],
+  ["fearful","무서워하는",3,"피어풀","The dog is fearful.","adj"],
+  ["cheered","환호했다, 응원했다",3,"치어드","We cheered for our team!","v"],
+  ["peering","자세히 들여다보는",3,"피어링","I am peering in the box.","v"],
+  ["interfere","방해하다, 끼어들다",3,"인터피어","Please do not interfere.","v"],
+  ["sincere","진심 어린",3,"신시어","Mom has a sincere smile.","adj"],
+  ["reappear","다시 나타나다",3,"리어피어","The sun will reappear.","v"],
+  ["explore","탐험하다",3,"익스플로어","Let’s explore the park!","v"],
+  ["cleverly","영리하게",3,"클레버리","The cat cleverly hid.","adv"],
+  ["action","행동, 움직임",3,"액션","I like action movies!","n"],
+  ["decision","결정",3,"디시전","It is a big decision.","n"],
+  ["collection","모음, 수집품",3,"컬렉션","I have a card collection.","n"],
+  ["pollution","오염",3,"펄루션","We must stop pollution.","n"],
+  ["exploration","탐험",3,"익스플로레이션","Space exploration is fun!","n"],
+  ["compression","압축, 꾹 누르기",3,"컴프레션","Press it hard. That is compression!","n"],
+  ["completion","완성, 끝냄",3,"컴플리션","The game is near completion.","n"],
+  ["incorrect","틀린",3,"인커렉트","My answer is incorrect.","adj"],
+  ["invisible","보이지 않는",3,"인비저블","The wind is invisible.","adj"],
+  ["uncover","덮개를 벗기다, 찾아내다",3,"언커버","Please uncover the cake.","v"],
+  ["unknown","알려지지 않은",3,"언노운","The answer is unknown.","adj"],
+  ["unlike","~와 다른",3,"언라이크","My dog is unlike my cat.","prep"],
+  ["disappear","사라지다",3,"디서피어","The rabbit will disappear!","v"],
+  ["disconnect","연결을 끊다",3,"디스커넥트","I will disconnect the TV.","v"],
+  ["discover","발견하다",3,"디스커버","Let’s discover new things!","v"]
+];
 function findW(en){ for (var i=0;i<ALL.length;i++){ if (ALL[i][0] === en) return ALL[i]; } return null; }
 var PL = {n:"명사 (noun)", v:"동사 (verb)", adj:"형용사 (adjective)", adv:"부사 (adverb)", prep:"전치사 (preposition)", pron:"대명사 (pronoun)", conj:"접속사 (conjunction)", interj:"감탄사 (interjection)", det:"한정사 (determiner)", num:"수사 (number)"};
 var ENPL = {n:"noun", v:"verb", adj:"adjective", adv:"adverb", prep:"preposition", pron:"pronoun", conj:"conjunction", interj:"interjection", det:"determiner", num:"number"};
 function posLabel(en){ var w = findW(en); return w ? (ENPL[w[5]] || "") : ""; }
 
 var QKEY, HKEY, SKEY, MKEY, PKEY, WKEY, PROF = "";
-function setProfile(p){ PROF = p; QKEY = "eng-quiz-questions-v1-"+p; HKEY = "eng-quiz-history-v1-"+p; SKEY = "eng-quiz-stars-v1-"+p; MKEY = "eng-quiz-medals-v1-"+p; PKEY = "eng-quiz-poop-v1-"+p; WKEY = "eng-quiz-wrong-v1-"+p; ALL = p === "seojin" ? ALL_FULL.filter(function(w){ return w[2] >= 5 && w[2] <= 8; }) : ALL_FULL.slice(); try { localStorage.setItem("eng-quiz-profile-v1", p); } catch(e){} }
+function seojinList(){ var base = ALL_FULL.filter(function(w){ return w[2] >= 5 && w[2] <= 8; }); var have = {}; base.forEach(function(w){ have[w[0]] = true; }); WEEKLY.forEach(function(w){ if (!have[w[0]]) { have[w[0]] = true; base.push(w); } }); return base; }
+function setProfile(p){ PROF = p; QKEY = "eng-quiz-questions-v1-"+p; HKEY = "eng-quiz-history-v1-"+p; SKEY = "eng-quiz-stars-v1-"+p; MKEY = "eng-quiz-medals-v1-"+p; PKEY = "eng-quiz-poop-v1-"+p; WKEY = "eng-quiz-wrong-v1-"+p; ALL = p === "seojin" ? seojinList() : ALL_FULL.slice(); try { localStorage.setItem("eng-quiz-profile-v1", p); } catch(e){} }
 
 
 
