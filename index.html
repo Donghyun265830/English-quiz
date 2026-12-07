@@ -321,7 +321,7 @@ function next(){
     S.i++; S.answered = false; S.chosen = -1;
     var idx = S.i;
     render();
-    setTimeout(function(){ if (S.view === "quiz" && S.i === idx) speak(S.list[idx].en); }, 2000);
+    setTimeout(function(){ if (S.view === "quiz" && S.i === idx) speak(S.list[idx].en); }, 1000);
   } else {
     var d = new Date();
     S.doneAt = d.toLocaleDateString("ko-KR") + " " + d.toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
