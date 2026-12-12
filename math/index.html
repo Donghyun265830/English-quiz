@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Math & Science Vocabulary Cards</title>
+<meta name="claude:search" content="Flashcards for US elementary and middle school math and science vocabulary. Flip each card to see a picture, English definition, Korean meaning and example, hear the word read aloud, and mark known words so only unknown words are studied. Known words are saved to the signed-in user's account. Also called a vocabulary quiz or glossary study app.">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; min-height: 100vh; font-family: -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    background: #eef3ff; display: flex; flex-direction: column; align-items: center; color: #223;
+  }
+  header { width: 100%; text-align: center; padding: 16px 12px 4px; }
+  header h1 { margin: 0; font-size: 21px; }
+  #progress { margin-top: 6px; font-size: 15px; color: #556; }
+  .scene { width: min(94vw, 440px); height: 500px; perspective: 1200px; margin-top: 12px; cursor: pointer; }
+  .card { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+  .card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute; inset: 0; border-radius: 24px; backface-visibility: hidden;
+    -webkit-backface-visibility: hidden; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 18px; text-align: center;
+    box-shadow: 0 10px 30px rgba(40,60,120,0.18); overflow: hidden;
+  }
+  .front { background: linear-gradient(160deg, #ffffff, #fff7e6); }
+  .back { background: linear-gradient(160deg, #ffffff, #e8f7ee); transform: rotateY(180deg); justify-content: flex-start; padding-top: 22px; }
+  .pic { width: 190px; height: 190px; display: flex; align-items: center; justify-content: center; }
+  .pic-small { width: 100px; height: 100px; display: flex; align-items: center; justify-content: center; }
+  .word { margin-top: 16px; font-size: 28px; font-weight: 700; color: #1d3c8a; word-break: break-word; }
+  .ko-mean { font-size: 26px; font-weight: 800; color: #1f7a4a; word-break: keep-all; }
+  .en-def { margin-top: 8px; font-size: 16px; color: #223; font-style: italic; line-height: 1.4; word-break: normal; }
+  .ko-desc { margin-top: 8px; font-size: 16px; color: #334; line-height: 1.45; word-break: keep-all; }
+  .example {
+    margin-top: 10px; font-size: 17px; font-family: "Times New Roman", serif; background: #ffffffcc;
+    border: 1px dashed #9bb; border-radius: 12px; padding: 8px 10px; line-height: 1.4; word-break: break-word; width: 100%;
+  }
+  .example small { display: block; font-family: -apple-system, "Apple SD Gothic Neo", sans-serif; font-size: 13px; color: #556; margin-top: 4px; }
+  .hint { position: absolute; bottom: 12px; font-size: 14px; color: #889; }
+  .sound {
+    margin-top: 20px; padding: 12px 26px; font-size: 18px; border: none; border-radius: 999px;
+    background: #3b6fe0; color: #fff; font-weight: 600; cursor: pointer;
+  }
+  .sound:active { transform: scale(0.96); }
+  .controls { display: flex; gap: 12px; margin: 16px 0 30px; }
+  .controls button {
+    padding: 12px 20px; font-size: 16px; border-radius: 12px; border: 1px solid #b8c6ea;
+    background: #fff; color: #223; cursor: pointer; min-width: 92px;
+  }
+  .controls button:disabled { opacity: 0.4; }
+  .menu { margin-top: 10px; padding: 8px 16px; font-size: 15px; border: none; border-radius: 10px; background: #1d3c8a; color: #fff; cursor: pointer; }
+  .drawer {
+    position: fixed; top: 0; left: 0; bottom: 0; width: min(80vw, 300px); background: #fff;
+    box-shadow: 4px 0 20px rgba(0,0,0,0.2); transform: translateX(-105%); transition: transform 0.3s;
+    z-index: 20; display: flex; flex-direction: column;
+  }
+  .drawer.open { transform: translateX(0); }
+  .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.3); display: none; z-index: 19; }
+  .overlay.show { display: block; }
+  .dhead { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-bottom: 1px solid #dde; }
+  .dhead b { font-size: 17px; }
+  .dhead button { font-size: 20px; border: none; background: none; cursor: pointer; padding: 4px 8px; }
+  .letters { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid #eee; }
+  .letters a { padding: 4px 8px; border-radius: 6px; background: #eef3ff; color: #1d3c8a; text-decoration: none; font-weight: 700; font-size: 14px; }
+  .list { overflow-y: auto; padding: 4px 12px 40px; flex: 1; -webkit-overflow-scrolling: touch; }
+  .grp h3 { margin: 12px 0 4px; font-size: 15px; color: #1d3c8a; border-bottom: 2px solid #dbe4ff; }
+  .item { display: block; width: 100%; text-align: left; background: none; border: none; padding: 9px 6px; font-size: 16px; border-bottom: 1px solid #f1f3f8; cursor: pointer; color: #223; }
+  .item.active { background: #fff7e6; font-weight: 700; }
+  .item.is-known { color: #1f7a4a; }
+  .hbtns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 4px; }
+  .known { padding: 8px 12px; border-bottom: 1px solid #eee; max-height: 36vh; overflow-y: auto; }
+  .known b { display: block; margin: 4px 0 6px; font-size: 15px; color: #1f7a4a; }
+  .krow { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-bottom: 1px solid #f1f3f8; }
+  .kname { background: none; border: none; font-size: 16px; color: #223; text-align: left; cursor: pointer; padding: 4px 0; }
+  .restore { font-size: 13px; padding: 4px 8px; border: 1px solid #b8c6ea; border-radius: 8px; background: #fff; cursor: pointer; }
+  .none { color: #889; font-size: 14px; padding: 6px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 Math & Science Vocabulary</h1>
+  <div id="progress"></div>
+  <div class="hbtns">
+    <button id="menuBtn" class="menu">☰ Word List</button>
+    <button id="savedBtn" class="menu">✔ Known (<span id="savedN">0</span>)</button>
+    <button id="modeBtn" class="menu">Unknown only</button>
+  </div>
+</header>
+
+<div class="scene" id="scene">
+  <div class="card" id="card">
+    <div class="face front">
+      <div class="pic" id="fPic"></div>
+      <div class="word" id="fWord"></div>
+      <button class="sound" id="sound">🔊 Listen</button>
+      <div class="hint">Tap the card to flip</div>
+    </div>
+    <div class="face back">
+      <div class="pic-small" id="bPic"></div>
+      <div class="word" id="bWord" style="font-size:22px;margin-top:6px"></div>
+      <div class="ko-mean" id="bMean"></div>
+      <div class="en-def" id="bEnDef"></div>
+      <div class="ko-desc" id="bDesc"></div>
+      <div class="example" id="bEx"></div>
+      <div class="hint">Tap to flip back</div>
+    </div>
+  </div>
+</div>
+
+<div id="overlay" class="overlay"></div>
+<div id="drawer" class="drawer">
+  <div class="dhead"><b>All Words (A–Z)</b><button id="closeList">✕</button></div>
+  <div id="known" class="known"></div>
+  <div id="letters" class="letters"></div>
+  <div id="list" class="list"></div>
+</div>
+
+<div class="controls">
+  <button id="prev">◀ Prev</button>
+  <button id="know">✔ Know it</button>
+  <button id="shuffle">Shuffle</button>
+  <button id="next">Next ▶</button>
+</div>
+
+<script>
+// [영어 용어, 그림, 한글 뜻, 한글 설명, 영어 정의, 예시(수식 + 한글 설명)]
+const CARDS = [
+  ["a.m.", "🌅", "오전", "자정부터 정오 전까지의 시간이에요.", "The time from midnight until noon.", "7:30 a.m. → 오전 7시 30분"],
+  ["above", "⬆️", "위에", "기준보다 높은 위치에 있어요.", "In a higher position than something else.", "책상 위에 있는 책"],
+  ["absolute value", "🔢", "절댓값", "수직선에서 0까지의 거리예요. 항상 0 이상이에요.", "The distance between a number and 0 on a number line.", "|−5| = 5, |5| = 5 → 0에서 −5, 5까지 거리는 모두 5"],
+  ["acute angle", "📐", "예각", "90°보다 작은 각이에요.", "An angle that measures less than 90°.", "0° < 예각 < 90°"],
+  ["acute triangle", "🔺", "예각삼각형", "세 각이 모두 예각인 삼각형이에요.", "A triangle with three acute angles.", "세 각 모두 90°보다 작음"],
+  ["add", "➕", "더하다", "수를 합쳐서 더 큰 수를 만드는 것이에요.", "To combine numbers to find a total.", "3 + 4 = 7 → 3과 4를 더하면 7"],
+  ["addend", "🔢", "더해지는 수", "덧셈에서 더하는 각각의 수예요.", "A number being added to another number.", "2 + 3 = 5 → 2와 3이 addend"],
+  ["addition equation", "🟰", "덧셈 방정식", "덧셈이 들어 있는 등식이에요.", "An equation that involves addition.", "x + 3 = 7 → x = 4"],
+  ["Addition Property of Equality", "⚖️", "덧셈에 대한 등식의 성질", "등식의 양쪽에 같은 수를 더해도 등식이 유지돼요.", "Adding the same number to both sides keeps an equation true.", "x − 2 = 5 이면 x − 2 + 2 = 5 + 2 → x = 7"],
+  ["Addition Property of Inequality", "⚖️", "덧셈에 대한 부등식의 성질", "부등식의 양쪽에 같은 수를 더해도 부등호 방향은 그대로예요.", "Adding the same number to both sides keeps an inequality true.", "x − 1 < 4 → x < 5"],
+  ["Addition Property of Zero", "0️⃣", "덧셈의 0 성질", "어떤 수에 0을 더하면 그 수 그대로예요.", "Adding zero to a number leaves the number unchanged.", "7 + 0 = 7"],
+  ["addition sentence", "✏️", "덧셈 문장", "덧셈을 나타낸 문장이에요.", "A sentence that shows an addition problem.", "2 + 4 = 6"],
+  ["additive inverse", "↩️", "덧셈의 역원", "더해서 0이 되는 수예요.", "A number that adds to another number to make zero.", "5 + (−5) = 0 → 5의 덧셈의 역원은 −5"],
+  ["Additive Inverse Property", "↩️", "덧셈 역원의 성질", "어떤 수와 그 반대 수를 더하면 항상 0이에요.", "A number plus its opposite equals zero.", "a + (−a) = 0"],
+  ["adjacent angles", "📐", "이웃한 각", "한 변을 공유하고 꼭짓점이 같은 두 각이에요.", "Two angles that share a vertex and one side.", "두 각이 한 변을 나누어 가짐"],
+  ["algebraic expression", "🔤", "대수식", "문자와 수, 연산기호로 이루어진 식이에요.", "An expression with numbers, variables, and operations.", "3x + 2 → x = 4이면 3(4) + 2 = 14"],
+  ["analog clock", "🕰️", "아날로그 시계", "바늘로 시간을 나타내는 시계예요.", "A clock that shows time with hands.", "시침과 분침으로 시각 읽기"],
+  ["angle", "📐", "각", "한 점에서 두 반직선이 만나 생기는 모양이에요.", "A shape formed by two rays with a common endpoint.", "∠ABC: 꼭짓점 B, 변 BA와 BC"],
+  ["angle of rotation", "🔄", "회전각", "도형을 돌린 각도예요.", "The angle through which a figure is turned.", "90° 회전 → 회전각은 90°"],
+  ["area", "🟩", "넓이", "평면 도형이 차지하는 크기예요.", "The number of square units covering a flat shape.", "직사각형 넓이 = 가로 × 세로 → 4 × 3 = 12 cm²"],
+  ["array", "▦", "배열", "행과 열로 물건을 정리한 모양이에요.", "A group of objects arranged into rows and columns.", "3행 4열 배열 → 3 × 4 = 12"],
+  ["Associative Property of Addition", "🧮", "덧셈의 결합법칙", "세 수를 더할 때 묶는 순서가 달라도 합이 같아요.", "Changing how numbers are grouped does not change the sum.", "(2 + 3) + 4 = 2 + (3 + 4) = 9"],
+  ["Associative Property of Multiplication", "🧮", "곱셈의 결합법칙", "세 수를 곱할 때 묶는 순서가 달라도 곱이 같아요.", "Changing how factors are grouped does not change the product.", "(2 × 3) × 4 = 2 × (3 × 4) = 24"],
+  ["balance scale", "⚖️", "양팔저울", "양쪽의 무게를 비교하는 저울이에요.", "A scale used to compare the masses of two objects.", "양쪽이 수평이면 무게가 같음"],
+  ["bar graph", "📊", "막대그래프", "막대의 길이로 자료의 크기를 비교하는 그래프예요.", "A graph that uses bars to compare data.", "막대가 길수록 값이 큼"],
+  ["bar model", "▭", "막대 모형", "막대로 수량의 관계를 나타낸 그림이에요.", "A drawing that uses bars to show amounts.", "전체 12를 3:1로 나누면 막대 9와 3"],
+  ["base (of a power)", "🔢", "거듭제곱의 밑", "같은 수를 곱하는 기준이 되는 수예요.", "The number that is multiplied by itself in a power.", "2³ = 2 × 2 × 2 = 8 → 밑은 2"],
+  ["base (of a prism)", "🧱", "각기둥의 밑면", "각기둥에서 서로 합동인 두 면이에요.", "One of the two congruent parallel faces of a prism.", "삼각기둥의 밑면은 삼각형 2개"],
+  ["behind", "⬅️", "뒤에", "기준보다 뒤쪽에 있어요.", "In a position farther back than something else.", "나무 뒤에 있는 공"],
+  ["below", "⬇️", "아래에", "기준보다 낮은 위치에 있어요.", "In a lower position than something else.", "y = 2 아래에 있는 점"],
+  ["benchmark", "🎯", "기준점", "어림하거나 비교할 때 기준이 되는 수예요.", "A known number used to compare or estimate other numbers.", "0.5, 1, 10이 자주 쓰이는 기준"],
+  ["beside", "↔️", "옆에", "나란히 있는 위치예요.", "Next to something, on one side of it.", "책 옆에 있는 연필"],
+  ["biased sample", "🎯", "편향된 표본", "전체를 공정하게 대표하지 못하는 표본이에요.", "A sample that does not fairly represent the whole group.", "운동선수에게만 운동 습관을 묻는 조사"],
+  ["box-and-whisker plot", "📦", "상자수염그림", "최솟값, 사분위수, 최댓값을 상자와 선으로 나타낸 그림이에요.", "A graph showing the minimum, quartiles, and maximum of data.", "상자 가운데 선 = 중앙값"],
+  ["capacity", "🥛", "용량", "그릇이나 통에 담을 수 있는 양이에요.", "The amount a container can hold.", "1 gallon = 4 quarts"],
+  ["category", "🗂️", "범주", "같은 특징을 가진 것끼리 모은 묶음이에요.", "A group of things that share a feature.", "동물 → 포유류, 조류"],
+  ["cent sign", "¢", "센트 기호", "돈 단위 센트를 나타내는 기호예요.", "The symbol used for cents.", "25¢ = 0.25달러"],
+  ["center (of a circle)", "⭕", "원의 중심", "원 한가운데에 있는 점이에요.", "The point inside a circle that is the same distance from every point on the circle.", "원 O의 중심은 점 O"],
+  ["center of dilation", "🔍", "닮음의 중심", "도형을 확대하거나 축소할 때 기준이 되는 점이에요.", "The fixed point used to enlarge or reduce a figure.", "중심에서 거리가 2배가 되면 확대 배율 2"],
+  ["center of rotation", "🔄", "회전의 중심", "도형을 돌릴 때 중심이 되는 점이에요.", "The fixed point a figure is turned around.", "시계 바늘이 도는 중심 점"],
+  ["centimeter", "📏", "센티미터", "길이 단위예요.", "A metric unit of length.", "1 cm = 10 mm"],
+  ["cents", "🪙", "센트", "돈 단위예요. 100센트가 1달러예요.", "Units of money; 100 cents equals 1 dollar.", "75 cents = $0.75"],
+  ["chart", "📊", "차트, 도표", "자료를 그림이나 표로 보기 쉽게 나타낸 것이에요.", "A visual way to show information.", "막대, 원, 표 등"],
+  ["circle", "🟡", "원", "한 점(중심)에서 같은 거리에 있는 점들이 모인 도형이에요.", "A round shape where every point is the same distance from the center.", "넓이 = πr², 둘레 = 2πr"],
+  ["circumference", "🛞", "원의 둘레", "원을 한 바퀴 돌았을 때의 길이예요.", "The distance around a circle.", "C = 2πr → r = 3이면 C = 6π ≈ 18.85"],
+  ["classify", "🏷️", "분류하다", "같은 특징끼리 나누어 정리하는 거예요.", "To sort things into groups by shared features.", "삼각형을 변의 길이로 분류"],
+  ["coefficient", "🔢", "계수", "변수를 포함한 항에서 곱해진 수예요.", "The numerical factor of a term that contains a variable.", "6k + 8 → 6은 6k의 계수"],
+  ["column", "🏛️", "열", "위에서 아래로 세로로 줄지어 있는 것이에요.", "A vertical line of items or numbers.", "6열: 6, 16, 26, 36 … 96 (표의 세로 줄)"],
+  ["common denominator", "🍕", "공통분모", "여러 분수의 분모를 같게 만든 수예요.", "A shared denominator for two or more fractions.", "1/2 + 1/3 = 3/6 + 2/6 = 5/6 (공통분모 6)"],
+  ["common factor", "🔗", "공통인수", "두 개 혹은 그 이상의 수에 공통으로 인수인 수예요.", "A factor that is shared by two or more given numbers.", "8의 인수 1, 2, 4, 8 / 12의 인수 1, 2, 3, 4, 6, 12 → 공통인수 1, 2, 4"],
+  ["common multiples", "✖️", "공배수", "여러 수의 배수 중 공통으로 나오는 수예요.", "A number that is a multiple of two or more numbers.", "2와 3의 공배수: 6, 12, 18 …"],
+  ["Commutative Property of Addition", "🔀", "덧셈의 교환법칙", "더하는 순서를 바꿔도 합이 같아요.", "Changing the order of addends does not change the sum.", "a + b = b + a → 2 + 3 = 3 + 2"],
+  ["Commutative Property of Multiplication", "🔀", "곱셈의 교환법칙", "곱하는 순서를 바꿔도 곱이 같아요.", "Changing the order of factors does not change the product.", "a × b = b × a → 2 × 3 = 3 × 2"],
+  ["compare", "⚖️", "비교하다", "크기나 특징이 같은지 다른지 살펴보는 거예요.", "To look at how two or more things are alike or different.", "4 > 3 → 4가 3보다 큼"],
+  ["compatible numbers", "🤝", "잘 맞는 수", "계산하기 쉽게 바꾼 비슷한 수예요.", "Nearby numbers that are easy to compute with mentally.", "48 ÷ 6 → 48 ≈ 50이 아니라 48 ÷ 6 = 8로 쉽게 계산"],
+  ["compensation", "⚖️", "보정", "한쪽 수를 바꾸고 다른 쪽으로 맞춰서 계산을 쉽게 하는 방법이에요.", "A strategy of adjusting one number and then correcting the other.", "49 + 27 = 50 + 26 = 76"],
+  ["complementary angles", "📐", "여각", "두 각의 합이 90°인 두 각이에요.", "Two angles whose measures add up to 90°.", "30° + 60° = 90°"],
+  ["complex fraction", "🍰", "복합분수", "분수 안에 또 분수가 있는 분수예요.", "A fraction with fractions in its numerator or denominator.", "(1/2) / (3/4) = 2/3"],
+  ["composite figure", "🧩", "합성도형", "여러 기본 도형을 합쳐서 만든 도형이에요.", "A figure made of two or more simpler shapes.", "사각형 + 삼각형 = 집 모양"],
+  ["composite number", "🧱", "합성수", "1과 자기 자신 말고도 약수가 있는 수예요.", "A whole number with more than two factors.", "6 = 1 × 6 = 2 × 3 → 약수 4개"],
+  ["compound event", "🎲", "복합 사건", "두 가지 이상의 사건이 함께 일어나는 경우예요.", "An event made of two or more simpler events.", "동전 2개를 던져 둘 다 앞면"],
+  ["cone", "🍦", "원뿔", "밑면이 원이고 위가 뾰족한 입체도형이에요.", "A solid with a circular base and one vertex.", "V = (1/3)πr²h"],
+  ["congruent angles", "📐", "합동인 각", "크기가 같은 두 각이에요.", "Angles with the same measure.", "∠A = 45°, ∠B = 45° → ∠A ≅ ∠B"],
+  ["congruent figures", "🔷", "합동인 도형", "모양과 크기가 같은 두 도형이에요.", "Figures with the same shape and size.", "△ABC ≅ △DEF"],
+  ["congruent sides", "🟦", "합동인 변", "길이가 같은 두 변이에요.", "Sides with the same length.", "AB = CD → AB ≅ CD"],
+  ["constant", "📌", "상수", "변하지 않는 일정한 값이에요.", "A value that does not change.", "y = 2x + 5에서 5는 상수"],
+  ["constant of proportionality", "💵", "비례상수", "두 양이 비례할 때 일정하게 곱해지는 수예요.", "The fixed ratio between two proportional quantities.", "y = kx 에서 k가 비례상수"],
+  ["conversion factor", "🔁", "환산 계수", "단위를 바꿀 때 곱하는 비율이에요.", "A ratio used to change from one unit to another.", "3 ft × (12 in / 1 ft) = 36 in"],
+  ["coordinate plane", "🗺️", "좌표평면", "가로 x축과 세로 y축으로 이루어진 평면이에요.", "A plane made by a horizontal x-axis and a vertical y-axis.", "점 (3, 2): x = 3, y = 2"],
+  ["count", "🔢", "세다", "수를 하나씩 차례대로 세는 거예요.", "To say numbers in order to find how many.", "1, 2, 3, 4 …"],
+  ["count back", "⏪", "거꾸로 세기", "큰 수에서 작은 수 쪽으로 거꾸로 세는 거예요.", "To count backward from a number.", "10에서 3만큼 거꾸로 → 9, 8, 7"],
+  ["count on", "⏩", "이어서 세기", "어떤 수부터 이어서 더 세는 거예요.", "To start at one number and keep counting up.", "5 + 3 → 5에서 6, 7, 8"],
+  ["cross products", "✖️", "교차곱", "비례식에서 대각선 방향 수끼리 곱한 값이에요.", "Products of numbers diagonally across a proportion.", "a/b = c/d → a × d와 b × c"],
+  ["Cross Products Property", "✖️", "교차곱 성질", "a/b = c/d이면 a × d = b × c가 성립해요.", "If two ratios are equal, the cross products are equal.", "2/3 = 4/6 → 2 × 6 = 3 × 4 = 12"],
+  ["cross section", "🥖", "단면", "입체도형을 자른 면이에요.", "The shape made when a solid is sliced.", "원기둥을 옆으로 자르면 직사각형 단면"],
+  ["cube", "🎲", "정육면체", "모든 면이 정사각형인 입체도형이에요.", "A solid with six identical square faces.", "V = s³ → s = 2이면 V = 8"],
+  ["cube root", "🧊", "세제곱근", "같은 수를 세 번 곱해서 나온 수의 원래 수예요.", "A number that, multiplied by itself three times, gives a number.", "∛8 = 2 (2 × 2 × 2 = 8)"],
+  ["cubic unit", "🧊", "세제곱 단위", "부피를 재는 단위예요.", "A unit cube used to measure volume.", "1 cm³ = 1 cm × 1 cm × 1 cm"],
+  ["cup (c)", "🥤", "컵", "부피 단위예요. 1컵은 약 240mL예요.", "A customary unit of volume.", "1 cup = 8 fluid ounces"],
+  ["curve", "〰️", "곡선", "굽어 있는 선이에요.", "A line that bends.", "y = x²의 그래프는 곡선"],
+  ["curved surface", "🥫", "곡면", "구부러져 있는 면이에요.", "A surface that is not flat.", "공의 겉면"],
+  ["cylinder", "🥫", "원기둥", "두 밑면이 합동인 원이고 옆면이 굽은 입체도형이에요.", "A solid with two parallel circular bases.", "V = πr²h → r = 2, h = 5이면 V = 20π"],
+  ["data", "🗃️", "자료", "조사해서 모은 정보나 숫자예요.", "Information collected for analysis.", "학생들의 키 목록"],
+  ["decade number", "🔟", "십 단위 수", "10이 몇 개인지 나타내는 수예요.", "A number of tens.", "40은 4 decades (10이 4개)"],
+  ["decimal", "🔢", "소수", "10진법으로 나타낸 수예요.", "A number written with a decimal point.", "0.5 = 5/10"],
+  ["decimal fraction", "🔢", "소수 분수", "분모가 10, 100처럼 10의 거듭제곱인 분수예요.", "A fraction whose denominator is a power of 10.", "3/10 = 0.3"],
+  ["decimal point", "•", "소수점", "소수를 나타내는 점이에요.", "The dot that separates whole numbers from parts of a whole.", "3.14에서 . 이 소수점"],
+  ["decrease", "⬇️", "감소하다", "수나 양이 줄어드는 거예요.", "To become smaller in amount.", "20에서 5 감소 → 15"],
+  ["degree (°)", "🌡️", "도", "각도를 재는 단위예요.", "A unit for measuring angles.", "직각 = 90°"],
+  ["denominator", "➗", "분모", "분수에서 아래쪽 수예요.", "The bottom number of a fraction.", "3/4에서 분모는 4"],
+  ["dependent variable", "📈", "종속변수", "다른 변수의 값에 따라 정해지는 변수예요.", "A variable whose value depends on another variable.", "y = 2x에서 y가 종속변수"],
+  ["diameter", "⭕", "지름", "원의 중심을 지나는 가장 긴 선분이에요.", "A line segment through the center of a circle, with endpoints on the circle.", "d = 2r → r = 5이면 d = 10"],
+  ["difference", "➖", "차", "두 수를 뺀 결과예요.", "The result of subtracting one number from another.", "9 − 4 = 5 → 차는 5"],
+  ["digit", "🔢", "숫자", "0부터 9까지 수를 나타내는 한 글자예요.", "A single symbol from 0 to 9.", "325의 자리 숫자는 3, 2, 5"],
+  ["digital clock", "🕒", "디지털 시계", "숫자로 시간을 나타내는 시계예요.", "A clock that shows time with numbers.", "10:45"],
+  ["dilation", "🔍", "확대·축소", "도형의 크기를 키우거나 줄이는 변환이에요.", "A transformation that enlarges or reduces a figure.", "배율 2면 모든 길이가 2배"],
+  ["dime", "🪙", "10센트 동전", "10센트짜리 동전이에요.", "A U.S. coin worth 10 cents.", "10 dimes = 1 dollar"],
+  ["discount", "🏷️", "할인", "원래 가격에서 빼 주는 금액이에요.", "An amount taken off the original price.", "$20의 25% 할인 → $5 할인"],
+  ["Distributive Property", "✖️", "분배법칙", "곱셈이 덧셈이나 뺄셈 위에 나뉘어 곱해지는 성질이에요.", "Multiplying a number by a sum or difference equals multiplying each part and adding or subtracting.", "2(3 + 4) = 2 × 3 + 2 × 4 = 14"],
+  ["dividend", "➗", "피제수", "나눗셈에서 나누어지는 수예요.", "The number being divided.", "12 ÷ 3 = 4 → 12가 dividend"],
+  ["divisible", "✅", "나누어떨어지는", "나머지 없이 나누어지는 거예요.", "Able to be divided with no remainder.", "12는 3으로 나누어떨어짐"],
+  ["division", "➗", "나눗셈", "수를 똑같이 나누는 연산이에요.", "Separating a number into equal parts.", "12 ÷ 4 = 3"],
+  ["Division Property of Equality", "⚖️", "나눗셈에 대한 등식의 성질", "등식의 양쪽을 0이 아닌 같은 수로 나눠도 등식이 유지돼요.", "Dividing both sides by the same nonzero number keeps an equation true.", "4x = 12 → x = 3"],
+  ["Division Property of Inequality", "⚖️", "나눗셈에 대한 부등식의 성질", "양수로 나누면 부등호가 그대로, 음수로 나누면 반대가 돼요.", "Dividing by a negative number reverses the inequality sign.", "−2x < 6 → x > −3"],
+  ["division symbol", "➗", "나눗셈 기호", "나눗셈을 나타내는 기호 ÷예요.", "The symbol ÷ for division.", "8 ÷ 2 = 4"],
+  ["divisor", "➗", "제수", "나눗셈에서 나누는 수예요.", "The number that divides another number.", "12 ÷ 3 = 4 → 3이 divisor"],
+  ["dollar", "💵", "달러", "미국 돈 단위예요.", "The basic unit of U.S. money.", "1 dollar = 100 cents"],
+  ["dollar sign", "💲", "달러 기호", "$ 기호예요.", "The symbol $ for dollars.", "$5 = 5달러"],
+  ["double bar graph", "📊", "이중막대그래프", "두 자료를 함께 비교하는 막대그래프예요.", "A bar graph that compares two sets of data.", "남학생과 여학생 수를 두 막대로 비교"],
+  ["doubles", "2️⃣", "같은 수끼리 더하기", "같은 두 수를 더하는 덧셈이에요.", "Adding a number to itself.", "4 + 4 = 8"],
+  ["doubles minus 1", "2️⃣", "두 배에서 1 빼기", "두 배 덧셈에서 1을 빼는 계산이에요.", "Using a double, then subtracting 1.", "4 + 3 = 4 + 4 − 1 = 7"],
+  ["doubles plus 1", "2️⃣", "두 배에 1 더하기", "두 배 덧셈에서 1을 더하는 계산이에요.", "Using a double, then adding 1.", "4 + 5 = 4 + 4 + 1 = 9"],
+  ["edge", "📏", "모서리", "입체도형에서 두 면이 만나는 선이에요.", "A line segment where two faces of a solid meet.", "정육면체는 모서리가 12개"],
+  ["eight", "8️⃣", "여덟, 8", "7 다음 수예요.", "The number 8.", "8 = 2³"],
+  ["eighteen", "1️⃣8️⃣", "열여덟, 18", "17 다음 수예요.", "The number 18.", "18 = 10 + 8"],
+  ["eighths", "🍕", "8분의 1 조각들", "전체를 8등분한 조각이에요.", "Equal parts of a whole divided into eight.", "8조각 중 3조각 = 3/8"],
+  ["elapsed time", "⏳", "경과 시간", "시작부터 끝까지 지난 시간이에요.", "The amount of time that passes from start to end.", "2:15부터 3:40까지 → 1시간 25분"],
+  ["eleven", "1️⃣1️⃣", "열하나, 11", "10 다음 수예요.", "The number 11.", "11 = 10 + 1"],
+  ["endpoints", "📍", "끝점", "선분이나 반직선의 양 끝 점이에요.", "The points at the ends of a line segment.", "선분 AB의 끝점은 A와 B"],
+  ["equal", "🟰", "같은", "두 양의 크기가 같은 거예요.", "Having the same value.", "3 + 2 = 5"],
+  ["equal groups", "🧺", "같은 묶음", "크기가 같은 묶음이에요.", "Groups that each have the same number of items.", "4묶음 × 3개 = 12"],
+  ["equal shares", "🍕", "똑같이 나눈 몫", "같은 크기로 나눈 것이에요.", "Parts that are the same size.", "피자 8조각을 4명이 나누면 각자 2조각"],
+  ["equal sign", "🟰", "등호", "두 값이 같음을 나타내는 기호 =예요.", "The symbol = that shows two values are the same.", "2 + 2 = 4"],
+  ["equal to (=)", "🟰", "같다", "= 기호로 같음을 나타내요.", "Having the same value, shown by =.", "x = 5"],
+  ["equals", "🟰", "같다", "두 값이 같은 것을 말해요.", "Has the same value as.", "2 × 3 equals 6"],
+  ["equation", "🟰", "방정식", "등호로 두 식이 같음을 나타낸 식이에요.", "A statement that two expressions are equal.", "2x = 8 → x = 4"],
+  ["equation in two variables", "📈", "두 변수 방정식", "변수가 x, y 두 개인 방정식이에요.", "An equation with two variables.", "y = 2x + 1"],
+  ["equiangular triangle", "🔺", "등각삼각형", "세 각의 크기가 모두 같은 삼각형이에요.", "A triangle with three equal angles.", "세 각 모두 60°"],
+  ["equilateral triangle", "🔺", "정삼각형", "세 변의 길이가 모두 같은 삼각형이에요.", "A triangle with three equal sides.", "한 변이 5 cm이면 세 변 모두 5 cm"],
+  ["equivalent", "🟰", "동등한", "모양은 달라도 값이 같은 거예요.", "Having the same value, though written differently.", "1/2 = 0.5"],
+  ["equivalent decimals", "🔢", "같은 값의 소수", "0.5와 0.50처럼 값이 같은 소수예요.", "Decimals with the same value.", "0.5 = 0.50"],
+  ["equivalent equations", "🟰", "동치 방정식", "해가 같은 방정식들이에요.", "Equations that have the same solution.", "x + 1 = 3 과 x = 2"],
+  ["equivalent expressions", "🔤", "같은 값의 식", "문자에 어떤 값을 넣어도 값이 같은 식이에요.", "Expressions that always have the same value.", "2(x + 3) = 2x + 6"],
+  ["equivalent fractions", "🍕", "동치분수", "값은 같고 모양이 다른 분수예요.", "Fractions with the same value but different forms.", "1/2 = 2/4 = 3/6"],
+  ["equivalent rates", "⚡", "같은 비율", "값이 같은 비율이에요.", "Rates that have the same value.", "60마일/1시간 = 120마일/2시간"],
+  ["equivalent ratios", "🔗", "같은 비", "같은 비율을 나타내는 비예요.", "Ratios that express the same relationship.", "2 : 3 = 4 : 6"],
+  ["estimate", "🤔", "어림하다", "대략적인 값을 구하는 거예요.", "To find an approximate value.", "389 + 512 ≈ 400 + 500 = 900"],
+  ["evaluate", "🧮", "값 구하기", "식에 수를 넣어 계산하는 거예요.", "To find the value of an expression.", "x = 3일 때 2x + 1 = 7"],
+  ["even", "2️⃣", "짝수", "2로 나누어떨어지는 수예요.", "A whole number divisible by 2.", "2, 4, 6, 8 …"],
+  ["event", "🎲", "사건", "확률에서 일어날 수 있는 결과들의 모임이에요.", "A set of outcomes in probability.", "주사위에서 짝수가 나오는 사건"],
+  ["expanded form", "🔢", "전개형", "자릿값의 합으로 나타낸 수예요.", "A number written as the sum of its place values.", "325 = 300 + 20 + 5"],
+  ["experiment", "🧪", "실험", "결과를 알아보기 위해 해 보는 활동이에요.", "A test done to see what happens.", "식물에 햇빛을 주고 자라는 정도 관찰"],
+  ["experimental probability", "🎲", "실험적 확률", "실험 결과로 구한 확률이에요.", "A probability found from the results of an experiment.", "동전 100번 중 앞면 48번 → 48/100"],
+  ["exponent", "⬆️", "지수", "거듭제곱에서 밑을 몇 번 곱하는지 나타내는 작은 수예요.", "A small number showing how many times the base is multiplied.", "5³ = 5 × 5 × 5 = 125 (지수 3)"],
+  ["expression", "🔤", "식", "수와 연산기호가 결합된 것이에요.", "Numbers and/or variables combined with operations.", "3x + 2"],
+  ["exterior angles", "📐", "외각", "다각형 바깥쪽에 있는 각이에요.", "An angle outside a polygon, formed by one side and an extended adjacent side.", "삼각형의 외각의 합 = 360°"],
+  ["face", "🟦", "면", "입체도형을 둘러싸는 평평한 부분이에요.", "A flat surface of a solid.", "정육면체는 면이 6개"],
+  ["fact family", "👨‍👩‍👧", "가족 식", "같은 수로 만들어지는 덧셈과 뺄셈 식의 묶음이에요.", "A set of related addition and subtraction facts.", "3 + 4 = 7, 4 + 3 = 7, 7 − 3 = 4, 7 − 4 = 3"],
+  ["factor pair", "🔗", "인수쌍", "곱해서 어떤 수가 되는 두 수예요.", "Two numbers that multiply to make a given number.", "12 = 3 × 4 → (3, 4)"],
+  ["factor tree", "🌳", "인수 트리", "소인수분해를 나무 모양으로 나타낸 그림이에요.", "A diagram that breaks a number into prime factors.", "12 → 2 × 6 → 2 × 2 × 3"],
+  ["factoring an expression", "🔤", "식의 인수분해", "식을 두 식의 곱으로 나타내는 거예요.", "Writing an expression as a product of simpler expressions.", "x² + 5x + 6 = (x + 2)(x + 3)"],
+  ["factors", "✖️", "인수", "곱해서 어떤 수가 되는 수들이에요.", "Numbers that multiply together to make another number.", "12의 인수: 1, 2, 3, 4, 6, 12"],
+  ["favorable outcomes", "✅", "유리한 결과", "구하는 사건이 일어나는 결과예요.", "Outcomes that make an event happen.", "주사위에서 짝수 → 2, 4, 6"],
+  ["fewer", "⬇️", "더 적은", "수나 양이 적은 거예요.", "A smaller number of things.", "사과 3개는 5개보다 적음"],
+  ["fifteen", "1️⃣5️⃣", "열다섯, 15", "14 다음 수예요.", "The number 15.", "15 = 10 + 5"],
+  ["first quartile", "📊", "제1사분위수", "작은 쪽에서 자료를 4등분한 첫 번째 경계 값이에요.", "The median of the lower half of data.", "Q1은 하위 25%의 경계"],
+  ["five", "5️⃣", "다섯, 5", "4 다음 수예요.", "The number 5.", "5 = 2 + 3"],
+  ["$5 bill", "💵", "5달러 지폐", "5달러짜리 지폐예요.", "A U.S. paper bill worth five dollars.", "$5 = 500 cents"],
+  ["five frame", "🖐️", "다섯 칸 틀", "5칸으로 수를 세는 도구예요.", "A tool with five spaces to show numbers quickly.", "칸 3개 채움 → 3"],
+  ["five-number summary", "5️⃣", "다섯 숫자 요약", "최솟값, Q1, 중앙값, Q3, 최댓값이에요.", "Minimum, Q1, median, Q3, and maximum of a data set.", "{1, 3, 5, 7, 9} → 1, 3, 5, 7, 9"],
+  ["flat surface", "🟦", "평평한 면", "구부러지지 않은 평면이에요.", "A surface that has no curves.", "책상 윗면"],
+  ["fluid ounces (fl oz)", "🥤", "액량 온스", "액체의 부피를 재는 단위예요.", "A customary unit of liquid volume.", "1 cup = 8 fl oz"],
+  ["foot", "📏", "피트", "길이 단위예요.", "A customary unit of length.", "1 foot = 12 inches"],
+  ["formula", "📝", "공식", "규칙을 기호로 나타낸 식이에요.", "A rule written with symbols.", "A = lw → 넓이 = 길이 × 너비"],
+  ["four", "4️⃣", "넷, 4", "3 다음 수예요.", "The number 4.", "4 = 2 × 2"],
+  ["fourteen", "1️⃣4️⃣", "열넷, 14", "13 다음 수예요.", "The number 14.", "14 = 2 × 7"],
+  ["fourth of", "🍕", "4분의 1", "전체를 4등분한 것 중 하나예요.", "One of four equal parts.", "1/4 of 12 = 3"],
+  ["fourths", "🍕", "4분의 1 조각들", "전체를 4등분한 조각들이에요.", "Equal parts of a whole divided into four.", "4조각 중 3조각 = 3/4"],
+  ["fraction", "🍕", "분수", "전체의 일부를 나타내는 수예요.", "A number that names part of a whole.", "3/4 = 3 ÷ 4"],
+  ["frequency", "🔢", "도수", "자료가 나타나는 횟수예요.", "How many times a value occurs in data.", "주사위 6이 5번 나옴 → 도수 5"],
+  ["frequency table", "📋", "도수분포표", "자료와 도수를 정리한 표예요.", "A table showing data values and how often they occur.", "점수 / 학생 수 표"],
+  ["function", "🔁", "함수", "입력 하나에 출력 하나가 정해지는 규칙이에요.", "A rule that gives exactly one output for each input.", "f(x) = 2x → f(3) = 6"],
+  ["function rule", "📜", "함수 규칙", "입력을 출력으로 바꾸는 규칙이에요.", "The rule that changes an input into an output.", "입력에 3을 더함 → y = x + 3"],
+  ["Fundamental Counting Principle", "🔢", "곱의 법칙", "여러 사건의 경우의 수는 각 경우의 수를 곱해서 구해요.", "If one event has m outcomes and another has n, together they have m × n.", "셔츠 3벌 × 바지 2벌 = 6가지"],
+  ["gallon (gal)", "🪣", "갤런", "액체 부피 단위예요.", "A customary unit of liquid volume.", "1 gallon = 4 quarts"],
+  ["gram (g)", "⚖️", "그램", "작은 무게 단위예요.", "A metric unit of mass.", "1 kg = 1000 g"],
+  ["graph of an inequality", "📈", "부등식의 그래프", "부등식의 해를 수직선에 나타낸 그림이에요.", "A picture of all solutions of an inequality on a number line.", "x > 2 → 2 초과 방향 선 (2는 빈 동그라미)"],
+  ["greater than", "➕", "보다 큰", "더 큰 수를 나타내요.", "Having a larger value.", "5 > 3"],
+  ["greater than (>)", "➕", "큰 기호", "> 기호로 더 큼을 나타내요.", "The symbol > means greater than.", "7 > 4"],
+  ["greatest common factor (GCF)", "🔗", "최대공약수", "공약수 중 가장 큰 수예요.", "The largest number that divides two or more numbers evenly.", "GCF(12, 18) = 6"],
+  ["half hour", "⏱️", "30분", "한 시간의 절반이에요.", "Thirty minutes.", "1/2 hour = 30 min"],
+  ["half of", "½", "절반", "전체를 둘로 나눈 것 중 하나예요.", "One of two equal parts.", "1/2 of 10 = 5"],
+  ["halves", "½", "절반 조각들", "둘로 똑같이 나눈 조각들이에요.", "Two equal parts of a whole.", "2조각 중 1조각 = 1/2"],
+  ["heavier", "⚖️", "더 무거운", "무게가 더 나가는 거예요.", "Having more weight.", "5 kg은 2 kg보다 무거움"],
+  ["height", "📏", "높이", "바닥에서 꼭대기까지의 길이예요.", "The distance from the base to the top.", "삼각형 넓이 = (1/2) × 밑변 × 높이"],
+  ["hemisphere", "🌏", "반구", "구를 반으로 나눈 것이에요.", "Half of a sphere.", "지구의 북반구"],
+  ["hexagon", "⬡", "육각형", "변이 6개인 다각형이에요.", "A polygon with six sides.", "정육각형의 내각 합 = 720°"],
+  ["histogram", "📊", "히스토그램", "구간별 도수를 막대로 나타낸 그래프예요.", "A bar graph of data grouped in intervals.", "나이 구간별 사람 수"],
+  ["hour", "🕐", "시간", "60분이에요.", "A unit of time equal to 60 minutes.", "2시간 = 120분"],
+  ["hour hand", "🕐", "시침", "시계에서 짧은 바늘이에요.", "The short hand on a clock.", "시침이 3을 가리키면 3시"],
+  ["hundred", "💯", "백, 100", "10의 10배예요.", "Ten tens.", "100 = 10 × 10"],
+  ["hundred chart", "💯", "백 판", "1부터 100까지 수를 표로 나타낸 것이에요.", "A grid showing the numbers 1 to 100.", "한 줄 아래로 가면 10 커짐"],
+  ["hundreds place", "💯", "백의 자리", "세 자리 수에서 가장 왼쪽 자리예요.", "The place of the digit worth hundreds.", "325에서 3이 백의 자리"],
+  ["hundredth", "🔢", "백분의 일", "1을 100으로 나눈 수예요.", "One of 100 equal parts.", "1/100 = 0.01"],
+  ["hundredths place", "🔢", "백분의 자리", "소수 둘째 자리예요.", "The second place to the right of the decimal point.", "0.25에서 5가 백분의 자리"],
+  ["hypotenuse", "📐", "빗변", "직각삼각형에서 직각의 맞은편 가장 긴 변이에요.", "The longest side of a right triangle, opposite the right angle.", "a² + b² = c²에서 c"],
+  ["image", "🪞", "변환 후의 도형", "도형을 변환한 뒤의 도형이에요.", "The new figure after a transformation.", "△ABC를 이동한 △A′B′C′"],
+  ["improper fraction", "🍕", "가분수", "분자가 분모보다 크거나 같은 분수예요.", "A fraction with a numerator greater than or equal to its denominator.", "7/4 = 1 3/4"],
+  ["in all", "➕", "모두 합쳐서", "모든 것을 합한 전체예요.", "The total when everything is combined.", "3 + 4 = 7 → 모두 7개"],
+  ["in front of", "⬆️", "앞에", "기준보다 앞쪽에 있어요.", "In a position closer to the front of something.", "의자 앞에 있는 가방"],
+  ["inch", "📏", "인치", "길이 단위예요.", "A customary unit of length.", "1 inch = 2.54 cm"],
+  ["increase", "⬆️", "증가하다", "수나 양이 늘어나는 거예요.", "To become larger in amount.", "10에서 4 증가 → 14"],
+  ["independent variable", "📈", "독립변수", "스스로 값을 정하는 변수예요.", "A variable whose values are chosen and do not depend on another variable.", "y = 2x에서 x가 독립변수"],
+  ["indirect measurement", "📏", "간접 측정", "직접 재기 어려운 것을 비율로 재는 방법이에요.", "Finding a measure using similar figures or proportions.", "그림자 길이 비율로 나무 높이 구하기"],
+  ["inequality", "≠", "부등식", "부등호로 크기 관계를 나타낸 식이에요.", "A statement that two values are not equal, shown with <, >, ≤, or ≥.", "x + 2 < 7 → x < 5"],
+  ["input", "➡️", "입력", "함수에 넣는 값이에요.", "A value put into a function.", "f(x) = x + 1에서 x = 3이 입력"],
+  ["integers", "➖", "정수", "..., −2, −1, 0, 1, 2, ... 같은 수예요.", "The whole numbers and their opposites.", "−3, 0, 5는 모두 정수"],
+  ["interest", "💰", "이자", "돈을 맡기거나 빌린 대가로 주고받는 돈이에요.", "Money paid for borrowing or earned from saving money.", "$100의 5% 이자 = $5"],
+  ["interior angles", "📐", "내각", "다각형 안쪽에 있는 각이에요.", "An angle inside a polygon.", "삼각형 내각의 합 = 180°"],
+  ["interquartile range", "📊", "사분위수 범위", "Q3에서 Q1을 뺀 값이에요.", "The difference between the third and first quartiles.", "IQR = Q3 − Q1"],
+  ["intersecting lines", "✖️", "교차하는 직선", "한 점에서 만나는 두 직선이에요.", "Two lines that cross at one point.", "X 모양 두 직선"],
+  ["inverse operations", "🔄", "역연산", "서로 반대되는 연산이에요.", "Operations that undo each other.", "덧셈과 뺄셈: x + 5 − 5 = x"],
+  ["irrational number", "π", "무리수", "분수로 나타낼 수 없는 수예요.", "A number that cannot be written as a fraction of integers.", "π ≈ 3.14159…, √2"],
+  ["isosceles triangle", "🔺", "이등변삼각형", "두 변의 길이가 같은 삼각형이에요.", "A triangle with two equal sides.", "두 변이 각각 5 cm"],
+  ["join", "🔗", "합치다", "둘 이상을 이어서 붙이는 거예요.", "To put two or more groups together.", "2개와 3개를 합치면 5개"],
+  ["joint frequency", "📋", "결합도수", "두 자료가 함께 나타나는 도수예요.", "The frequency of two categories occurring together.", "남학생이면서 농구를 좋아하는 학생 수"],
+  ["key", "🗝️", "범례", "그래프의 기호 설명이에요.", "The part of a graph that explains its symbols.", "빨간 막대 = 남학생"],
+  ["kilogram (kg)", "⚖️", "킬로그램", "1000g이에요.", "A metric unit of mass equal to 1000 grams.", "2 kg = 2000 g"],
+  ["kilometer (km)", "🛣️", "킬로미터", "1000m예요.", "A metric unit of length equal to 1000 meters.", "3 km = 3000 m"],
+  ["kite", "🪁", "연 모양 사각형", "이웃한 두 쌍의 변 길이가 같은 사각형이에요.", "A quadrilateral with two pairs of equal adjacent sides.", "대각선 한 개가 수직이등분"],
+  ["lateral surface area (of a prism)", "🧱", "옆넓이", "각기둥의 옆면 넓이의 합이에요.", "The sum of the areas of the side faces of a prism.", "L = (둘레) × 높이"],
+  ["leaf", "🍃", "잎", "줄기와 잎 그림에서 잎에 해당하는 숫자예요.", "The digit on the right side of a stem-and-leaf plot.", "줄기 3, 잎 5 → 35"],
+  ["least common multiple (LCM)", "🔗", "최소공배수", "공배수 중 가장 작은 수예요.", "The smallest number that is a multiple of two or more numbers.", "LCM(4, 6) = 12"],
+  ["left", "⬅️", "왼쪽", "왼편 방향이에요.", "The direction toward the side where the heart is.", "−5는 0의 왼쪽"],
+  ["legs", "🦵", "다리", "직각삼각형에서 직각을 이루는 두 변이에요.", "The two sides that form the right angle of a right triangle.", "3 cm, 4 cm가 다리"],
+  ["length", "📏", "길이", "한쪽 끝에서 반대쪽 끝까지의 거리예요.", "The distance from one end to the other.", "직사각형 길이 6 cm"],
+  ["length unit", "📏", "길이 단위", "길이를 재는 기준이에요.", "A standard unit used to measure length.", "cm, m, in, ft"],
+  ["less than", "➖", "보다 작은", "더 작은 수를 나타내요.", "Having a smaller value.", "2 < 6"],
+  ["less than (<)", "➖", "작은 기호", "< 기호로 더 작음을 나타내요.", "The symbol < means less than.", "2 < 6"],
+  ["like terms", "🔤", "동류항", "문자 부분이 같은 항이에요.", "Terms with the same variable part.", "3x + 5x = 8x"],
+  ["line", "➖", "직선", "양쪽으로 끝없이 늘어난 곧은 선이에요.", "A straight path that goes on forever in both directions.", "직선 AB는 ↔AB로 씀"],
+  ["line graph", "📈", "꺾은선그래프", "점을 선으로 이어 변화를 나타낸 그래프예요.", "A graph that connects data points with line segments to show change.", "월별 기온 변화"],
+  ["line of best fit", "📈", "추세선", "자료의 경향을 가장 잘 나타내는 직선이에요.", "A straight line that best shows the trend of scatter plot data.", "산점도 위의 직선 y = mx + b"],
+  ["line of fit", "📈", "맞춤선", "자료의 경향을 나타내는 직선이에요.", "A line drawn to show the trend of data.", "산점도 위에 그린 직선"],
+  ["line of reflection", "🪞", "대칭축", "도형을 뒤집을 때 기준이 되는 직선이에요.", "The line over which a figure is flipped.", "y축에 대한 반사"],
+  ["line of symmetry", "🦋", "대칭축", "접었을 때 양쪽이 겹치는 선이에요.", "A line that divides a figure into two matching halves.", "정사각형의 대칭축은 4개"],
+  ["line plot", "📈", "선 그림표", "수직선 위에 x를 표시한 그림표예요.", "A number line with x marks showing how often each value occurs.", "3에 x가 2개 → 3이 2번 나옴"],
+  ["line segment", "📏", "선분", "두 점을 잇는 직선의 일부예요.", "The part of a line between two endpoints.", "선분 AB는 AB로 씀"],
+  ["line symmetry", "🦋", "선대칭", "대칭축을 접으면 양쪽이 겹치는 성질이에요.", "A figure has line symmetry if it matches itself when folded along a line.", "하트 모양은 선대칭"],
+  ["linear equation", "📈", "일차방정식", "그래프가 직선인 방정식이에요.", "An equation whose graph is a straight line.", "2x + 3 = 9 → x = 3"],
+  ["linear expression", "🔤", "일차식", "문자의 차수가 1인 식이에요.", "An expression where the variable has exponent 1.", "5x − 2"],
+  ["linear function", "📈", "일차함수", "그래프가 직선인 함수예요.", "A function whose graph is a straight line.", "y = 2x + 1"],
+  ["liquid volume", "🥤", "액체 부피", "액체가 차지하는 양이에요.", "The amount of space a liquid takes up.", "물 1 L"],
+  ["liter (L)", "🧴", "리터", "부피 단위예요.", "A metric unit of volume.", "1 L = 1000 mL"],
+  ["literal equation", "🔤", "문자 방정식", "여러 문자를 포함한 방정식이에요.", "An equation with two or more variables.", "A = lw"],
+  ["longer", "📏", "더 긴", "길이가 더 긴 거예요.", "Having greater length.", "10 cm는 5 cm보다 김"],
+  ["longest", "📏", "가장 긴", "길이가 가장 긴 거예요.", "Having the greatest length.", "세 막대 중 가장 긴 것"],
+  ["mapping diagram", "🗺️", "대응 그림", "입력과 출력을 화살표로 나타낸 그림이에요.", "A diagram that uses arrows to show inputs and outputs.", "1 → 2, 2 → 4"],
+  ["marginal frequency", "📋", "주변도수", "결합표의 합계 도수예요.", "The total frequency for a row or column of a two-way table.", "행의 합계"],
+  ["mark", "✏️", "표시", "눈금이나 기호로 표시한 것이에요.", "A symbol or line used to show a position or count.", "눈금 표시"],
+  ["markup", "🏷️", "가산 금액", "원가에 더한 금액이에요.", "An amount added to the cost to set a selling price.", "원가 $10 + 마크업 $2 = $12"],
+  ["mass", "⚖️", "질량", "물체에 들어 있는 물질의 양이에요.", "The amount of matter in an object.", "사과의 질량은 150 g"],
+  ["mean", "🧮", "평균", "자료 값을 모두 더해 개수로 나눈 값이에요.", "The sum of data values divided by the number of values.", "2, 4, 6의 평균 = 12 ÷ 3 = 4"],
+  ["mean absolute deviation (MAD)", "📊", "평균 절대편차", "평균에서 떨어진 정도의 평균이에요.", "The average distance of data values from the mean.", "MAD = Σ|x − x̄| ÷ n"],
+  ["measure", "📏", "재다", "길이, 무게 등을 재는 거예요.", "To find the size or amount of something.", "자로 길이 재기"],
+  ["measure of center", "🎯", "중심 측도", "자료의 중심을 나타내는 값이에요.", "A value that describes the center of data, such as the mean or median.", "평균, 중앙값, 최빈값"],
+  ["measure of variation", "📊", "산포도", "자료가 흩어진 정도예요.", "A value that describes how spread out data is.", "범위, 사분위수 범위"],
+  ["measurable attribute", "📏", "측정 가능한 속성", "길이, 무게처럼 잴 수 있는 성질이에요.", "A property that can be measured.", "길이, 넓이, 시간, 온도"],
+  ["median", "🎯", "중앙값", "자료를 크기순으로 나열했을 때 가운데 값이에요.", "The middle value when data are listed in order.", "1, 3, 5, 7, 9 → 중앙값 5"],
+  ["meter", "📏", "미터", "길이 단위예요.", "A metric unit of length.", "1 m = 100 cm"],
+  ["metric system", "🌍", "미터법", "길이, 무게, 부피를 10진법으로 재는 체계예요.", "A decimal system of measurement based on powers of ten.", "1 km = 1000 m"],
+  ["midnight", "🌑", "자정", "밤 12시예요.", "12:00 at night.", "밤 12시 = 0:00"],
+  ["mile (mi)", "🛣️", "마일", "미국의 길이 단위예요.", "A customary unit of length, about 1.6 km.", "1 mile = 5280 feet"],
+  ["milligrams", "⚖️", "밀리그램", "1g의 1000분의 1이에요.", "One thousandth of a gram.", "1 g = 1000 mg"],
+  ["milliliter (mL)", "🧪", "밀리리터", "1L의 1000분의 1이에요.", "One thousandth of a liter.", "1000 mL = 1 L"],
+  ["millimeter (mm)", "📏", "밀리미터", "1cm의 10분의 1이에요.", "One tenth of a centimeter.", "10 mm = 1 cm"],
+  ["minus", "➖", "빼기", "뺄셈을 나타내는 말이에요.", "The word for subtraction.", "5 minus 2 = 3"],
+  ["minus sign", "➖", "빼기 기호", "− 기호예요.", "The symbol − for subtraction or a negative number.", "−4는 음수"],
+  ["minute", "⏱️", "분", "60초예요.", "A unit of time equal to 60 seconds.", "1 min = 60 s"],
+  ["minute hand", "🕐", "분침", "시계에서 긴 바늘이에요.", "The long hand on a clock that shows minutes.", "분침이 6을 가리키면 30분"],
+  ["mixed number", "🍕", "대분수", "자연수와 진분수가 합쳐진 수예요.", "A whole number plus a proper fraction.", "2 1/3 = 2 + 1/3"],
+  ["mode", "🔝", "최빈값", "가장 많이 나온 자료 값이에요.", "The value that occurs most often in a data set.", "2, 3, 3, 5 → 최빈값 3"],
+  ["more", "➕", "더 많은", "수나 양이 많은 거예요.", "A greater number or amount.", "5개는 3개보다 많음"],
+  ["multiple", "✖️", "배수", "어떤 수에 자연수를 곱한 수예요.", "The product of a number and a whole number.", "3의 배수: 3, 6, 9, 12 …"],
+  ["multiplication", "✖️", "곱셈", "같은 수를 여러 번 더하는 연산이에요.", "Repeated addition of equal groups.", "3 × 4 = 3 + 3 + 3 + 3 = 12"],
+  ["Multiplication Property of Equality", "⚖️", "곱셈에 대한 등식의 성질", "등식의 양쪽에 같은 수를 곱해도 등식이 유지돼요.", "Multiplying both sides by the same number keeps an equation true.", "x/3 = 4 → x = 12"],
+  ["Multiplication Property of Inequality", "⚖️", "곱셈에 대한 부등식의 성질", "음수를 곱하면 부등호 방향이 바뀌어요.", "Multiplying by a negative number reverses the inequality sign.", "−x > 3 → x < −3"],
+  ["Multiplication Property of One", "1️⃣", "1의 곱셈 성질", "어떤 수에 1을 곱하면 그 수 그대로예요.", "Multiplying a number by 1 leaves it unchanged.", "9 × 1 = 9"],
+  ["Multiplication Property of Zero", "0️⃣", "0의 곱셈 성질", "어떤 수에 0을 곱하면 0이에요.", "Multiplying a number by zero gives zero.", "9 × 0 = 0"],
+  ["multiplication symbol", "✖️", "곱셈 기호", "× 기호예요.", "The symbol × for multiplication.", "4 × 5 = 20"],
+  ["Multiplicative Inverse Property", "🔄", "곱셈 역원의 성질", "0이 아닌 수와 그 역수를 곱하면 1이에요.", "A nonzero number times its reciprocal equals 1.", "(2/3) × (3/2) = 1"],
+  ["multiplicative inverses", "🔄", "역수", "곱해서 1이 되는 두 수예요.", "Two numbers whose product is 1.", "2의 역수는 1/2"],
+  ["negative numbers", "➖", "음수", "0보다 작은 수예요.", "Numbers less than zero.", "−3, −0.5"],
+  ["net", "📦", "전개도", "입체도형을 펼친 그림이에요.", "A pattern that folds into a solid.", "정육면체 전개도는 정사각형 6개"],
+  ["next to", "↔️", "옆에", "바로 옆에 있는 거예요.", "Right beside something.", "연필 옆의 지우개"],
+  ["nickel", "🪙", "5센트 동전", "5센트짜리 동전이에요.", "A U.S. coin worth 5 cents.", "5 cents = 0.05 dollars"],
+  ["nine", "9️⃣", "아홉, 9", "8 다음 수예요.", "The number 9.", "9 = 3 × 3"],
+  ["nineteen", "1️⃣9️⃣", "열아홉, 19", "18 다음 수예요.", "The number 19.", "19 = 10 + 9"],
+  ["nonlinear function", "📉", "비선형 함수", "그래프가 곡선인 함수예요.", "A function whose graph is not a straight line.", "y = x²"],
+  ["noon", "🌞", "정오", "낮 12시예요.", "12:00 in the daytime.", "낮 12시 = 12:00 p.m."],
+  ["number", "🔢", "수", "수를 나타내는 말이에요.", "A symbol or word used to count or measure.", "7, 15, 0.5"],
+  ["number bond", "🔗", "수 가르기", "전체를 두 부분으로 나눈 관계를 나타낸 그림이에요.", "A diagram showing a whole split into two parts.", "10 = 6 + 4"],
+  ["number line", "➖", "수직선", "수를 선 위에 순서대로 나타낸 선이에요.", "A line showing numbers in order.", "−2 < 0 < 3"],
+  ["numerator", "➗", "분자", "분수에서 위쪽 수예요.", "The top number of a fraction.", "3/4에서 분자는 3"],
+  ["numerical expression", "🔢", "수식", "수와 연산기호로만 이루어진 식이에요.", "An expression made only of numbers and operations.", "(4 + 2) × 3"],
+  ["obtuse angle", "📐", "둔각", "90°보다 크고 180°보다 작은 각이에요.", "An angle between 90° and 180°.", "120°는 둔각"],
+  ["obtuse triangle", "🔺", "둔각삼각형", "한 각이 둔각인 삼각형이에요.", "A triangle with one obtuse angle.", "100°, 40°, 40°"],
+  ["o'clock", "🕐", "정각", "분이 0인 시각이에요.", "Exact hour on a clock.", "3 o'clock = 3:00"],
+  ["octagon", "🛑", "팔각형", "변이 8개인 다각형이에요.", "A polygon with eight sides.", "정지 표지판 모양"],
+  ["odd", "1️⃣", "홀수", "2로 나누어떨어지지 않는 수예요.", "A whole number not divisible by 2.", "1, 3, 5, 7 …"],
+  ["one", "1️⃣", "하나, 1", "0 다음 수예요.", "The number 1.", "1 = 1"],
+  ["$1 bill", "💵", "1달러 지폐", "1달러짜리 지폐예요.", "A U.S. paper bill worth one dollar.", "$1 = 100 cents"],
+  ["120 chart", "🔢", "120 판", "1부터 120까지 수를 표로 나타낸 것이에요.", "A grid showing the numbers 1 to 120.", "백 판을 확장한 표"],
+  ["ones", "1️⃣", "일의 자리", "가장 오른쪽 자리예요.", "The place farthest right in a whole number.", "325에서 5가 일의 자리"],
+  ["ones period", "1️⃣", "일의 자리 묶음", "수를 세 자리씩 묶을 때 가장 오른쪽 묶음이에요.", "The group of three place values at the right of a number.", "325,000에서 325가 일의 자리 묶음"],
+  ["ones place", "1️⃣", "일의 자리", "가장 오른쪽 자리예요.", "The rightmost place in a whole number.", "325에서 5"],
+  ["open number line", "➖", "열린 수직선", "눈금을 자유롭게 정해 쓰는 수직선이에요.", "A number line without fixed marks, used for counting or adding.", "5에서 시작해 +3 → 8"],
+  ["opposites", "↔️", "반대 수", "0에서 같은 거리에 있는 두 수예요.", "Two numbers that are the same distance from zero on opposite sides.", "3과 −3"],
+  ["order", "🔢", "순서", "크기나 차례를 정하는 거예요.", "A particular arrangement of numbers or things.", "1 < 2 < 3 (오름차순)"],
+  ["order of operations", "🧮", "연산 순서", "괄호, 곱셈과 나눗셈, 덧셈과 뺄셈 순서예요.", "The rules for which operation to do first.", "2 + 3 × 4 = 2 + 12 = 14"],
+  ["ordered pair", "📍", "순서쌍", "(x, y)처럼 순서가 정해진 두 수예요.", "A pair of numbers where order matters.", "(3, 2)에서 x = 3, y = 2"],
+  ["origin", "📍", "원점", "좌표평면에서 (0, 0)인 점이에요.", "The point (0, 0) where the axes meet.", "x축과 y축이 만나는 점"],
+  ["ounce (oz)", "⚖️", "온스", "무게 단위예요.", "A customary unit of weight.", "1 pound = 16 ounces"],
+  ["outcomes", "🎲", "결과", "실험에서 나올 수 있는 값이에요.", "Possible results of an experiment.", "동전: 앞면, 뒷면"],
+  ["outlier", "❗", "이상값", "다른 자료와 많이 떨어진 값이에요.", "A data value that is much higher or lower than the others.", "2, 3, 4, 50에서 50"],
+  ["output", "⬅️", "출력", "함수가 내놓는 값이에요.", "The value a function produces.", "f(x) = 2x, x = 3 → 출력 6"],
+  ["overestimate", "⬆️", "크게 어림", "실제보다 크게 어림한 값이에요.", "An estimate that is greater than the actual value.", "49를 50으로 어림하면 과대 어림"],
+  ["p.m.", "🌇", "오후", "정오부터 자정 전까지의 시간이에요.", "The time from noon until midnight.", "3:00 p.m. → 오후 3시"],
+  ["parallel lines", "═", "평행선", "끝없이 만나지 않는 두 직선이에요.", "Lines in the same plane that never meet.", "기찻길 두 레일"],
+  ["parallel sides", "═", "평행한 변", "나란히 있어서 만나지 않는 두 변이에요.", "Two sides that never meet.", "사다리꼴의 밑변"],
+  ["parallelogram", "▱", "평행사변형", "두 쌍의 대변이 평행한 사각형이에요.", "A quadrilateral with two pairs of parallel sides.", "A = 밑변 × 높이"],
+  ["part", "🧩", "부분", "전체를 이루는 한 조각이에요.", "A piece of a whole.", "피자 한 조각"],
+  ["part-part-whole model", "🧩", "부분-부분-전체 모델", "두 부분이 합쳐져 전체가 되는 그림이에요.", "A model that shows two parts make up a whole.", "3 + 4 = 7 (부분 3, 부분 4, 전체 7)"],
+  ["partial products", "✖️", "부분곱", "곱셈을 나누어 계산한 값이에요.", "Products found by breaking a factor into parts.", "13 × 4 = 10×4 + 3×4 = 52"],
+  ["partial quotients", "➗", "부분몫", "나눗셈을 여러 번 나누어 계산한 몫이에요.", "Quotients found by subtracting multiples of the divisor in steps.", "84 ÷ 4 = 20 + 1 = 21"],
+  ["partial sums", "➕", "부분합", "덧셈을 나누어 계산한 합이에요.", "Sums found by adding parts of numbers separately.", "38 + 45 = 30 + 40 + 8 + 5 = 83"],
+  ["partner numbers", "🤝", "짝꿍 수", "합하면 특정한 수가 되는 짝이에요.", "Two numbers that combine to make a target number.", "10의 짝 3과 7"],
+  ["pattern", "🔁", "규칙", "반복되거나 일정하게 변하는 모양이나 수예요.", "A repeated or predictable arrangement of numbers or shapes.", "2, 4, 6, 8 … (2씩 증가)"],
+  ["penny", "🪙", "1센트 동전", "1센트짜리 동전이에요.", "A U.S. coin worth 1 cent.", "100 pennies = 1 dollar"],
+  ["pentagon", "⬟", "오각형", "변이 5개인 다각형이에요.", "A polygon with five sides.", "내각의 합 = 540°"],
+  ["percent", "💯", "백분율", "전체를 100으로 했을 때의 비율이에요.", "A ratio out of 100, written with %.", "25% = 25/100 = 0.25"],
+  ["percent of change", "📈", "변화율", "처음 값에 대해 변한 비율이에요.", "The change divided by the original amount, shown as a percent.", "(새 값 − 처음 값) ÷ 처음 값 × 100"],
+  ["percent of decrease", "📉", "감소율", "줄어든 비율이에요.", "A percent change where the amount gets smaller.", "100 → 80이면 20% 감소"],
+  ["percent error", "❗", "백분율 오차", "실제 값과 측정값의 차이를 백분율로 나타낸 것이에요.", "The difference between measured and actual values as a percent of the actual value.", "(측정값 − 실제값) ÷ 실제값 × 100"],
+  ["percent of increase", "📈", "증가율", "늘어난 비율이에요.", "A percent change where the amount gets larger.", "50 → 60이면 20% 증가"],
+  ["perfect cube", "🧊", "완전세제곱수", "같은 수를 세 번 곱한 수예요.", "A number that is the cube of a whole number.", "8 = 2³, 27 = 3³"],
+  ["perfect square", "🟩", "완전제곱수", "같은 수를 두 번 곱한 수예요.", "A number that is the square of a whole number.", "9 = 3²"],
+  ["perimeter", "🔲", "둘레", "도형의 바깥 둘레 길이예요.", "The distance around a shape.", "가로 5, 세로 3이면 둘레 16"],
+  ["period", "⏸️", "자리 묶음", "수를 세 자리씩 묶은 단위예요.", "A group of three digits in a large number.", "1,234,567에서 1 | 234 | 567"],
+  ["perpendicular lines", "⊥", "수직선", "직각으로 만나는 두 직선이에요.", "Lines that meet at a right angle.", "십자 모양 두 직선"],
+  ["pi (π)", "π", "파이", "원둘레를 지름으로 나눈 값이에요.", "The ratio of a circle's circumference to its diameter.", "π ≈ 3.14"],
+  ["picture graph", "🖼️", "그림그래프", "그림으로 자료를 나타낸 그래프예요.", "A graph that uses pictures to show data.", "그림 1개 = 학생 2명"],
+  ["pint (pt)", "🥛", "파인트", "액체 부피 단위예요.", "A customary unit of liquid volume.", "1 quart = 2 pints"],
+  ["place value", "🔢", "자릿값", "숫자가 놓인 자리에 따라 나타내는 값이에요.", "The value of a digit based on its position.", "325에서 3은 300"],
+  ["place value chart", "📋", "자릿값 표", "자리마다 숫자를 적은 표예요.", "A chart that shows the value of each digit's place.", "백, 십, 일 칸"],
+  ["plus", "➕", "더하기", "덧셈을 나타내는 말이에요.", "The word for addition.", "4 plus 3 = 7"],
+  ["plus sign", "➕", "더하기 기호", "+ 기호예요.", "The symbol + for addition.", "2 + 5 = 7"],
+  ["point", "📍", "점", "위치를 나타내는 기본 요소예요.", "A location with no size.", "점 P"],
+  ["point-slope form", "📈", "점-기울기 형태", "y − y₁ = m(x − x₁) 꼴이에요.", "A linear equation form using a point and slope.", "기울기 2, 점 (1, 3) → y − 3 = 2(x − 1)"],
+  ["polygon", "🔷", "다각형", "선분으로만 둘러싸인 평면 도형이에요.", "A closed flat shape made of straight sides.", "삼각형, 사각형, 오각형"],
+  ["polyhedron", "🧊", "다면체", "평면으로 둘러싸인 입체도형이에요.", "A solid with flat polygon faces.", "정육면체, 각뿔"],
+  ["population", "👥", "모집단", "조사하려는 전체 대상이에요.", "The entire group being studied.", "학교 전체 학생"],
+  ["positive numbers", "➕", "양수", "0보다 큰 수예요.", "Numbers greater than zero.", "1, 2.5, 100"],
+  ["pound (lb)", "⚖️", "파운드", "무게 단위예요.", "A customary unit of weight, about 0.45 kg.", "1 lb = 16 oz"],
+  ["power", "🔢", "거듭제곱", "같은 수를 여러 번 곱한 것이에요.", "A number multiplied by itself a given number of times.", "2⁴ = 2 × 2 × 2 × 2 = 16"],
+  ["Power of a Power Property", "🔢", "거듭제곱의 거듭제곱 성질", "(aᵐ)ⁿ = aᵐⁿ이에요.", "A power raised to another power multiplies the exponents.", "(2²)³ = 2⁶ = 64"],
+  ["Power of a Product Property", "🔢", "곱의 거듭제곱 성질", "(ab)ⁿ = aⁿbⁿ이에요.", "A product raised to a power equals each factor raised to that power.", "(2x)³ = 8x³"],
+  ["prime factorization", "🌳", "소인수분해", "수를 소수의 곱으로 나타내는 거예요.", "Writing a number as a product of prime numbers.", "12 = 2 × 2 × 3"],
+  ["prime number", "🔑", "소수", "1과 자기 자신만 약수인 수예요.", "A whole number with exactly two factors, 1 and itself.", "2, 3, 5, 7, 11"],
+  ["principal", "💰", "원금", "처음 빌리거나 맡긴 돈이에요.", "The original amount of money borrowed or saved.", "$1000을 예금하면 원금은 $1000"],
+  ["prism", "🧱", "각기둥", "두 밑면이 합동인 다면체예요.", "A polyhedron with two congruent, parallel polygon bases.", "삼각기둥, 사각기둥"],
+  ["probability", "🎲", "확률", "일어날 가능성을 0과 1 사이 수로 나타낸 값이에요.", "A number from 0 to 1 showing how likely an event is.", "동전 앞면 확률 = 1/2"],
+  ["product", "✖️", "곱", "곱셈의 결과예요.", "The result of multiplying numbers.", "3 × 5 = 15 → 곱은 15"],
+  ["Product of Powers Property", "🔢", "거듭제곱의 곱 성질", "aᵐ × aⁿ = aᵐ⁺ⁿ이에요.", "When multiplying powers with the same base, add the exponents.", "2³ × 2² = 2⁵ = 32"],
+  ["proper fraction", "🍕", "진분수", "분자가 분모보다 작은 분수예요.", "A fraction with a numerator smaller than its denominator.", "3/4"],
+  ["proportion", "⚖️", "비례식", "두 비가 같음을 나타낸 식이에요.", "An equation stating that two ratios are equal.", "2/3 = 4/6"],
+  ["proportional", "📈", "비례하는", "두 양의 비가 일정한 거예요.", "Two quantities with a constant ratio.", "y = 3x에서 y는 x에 비례"],
+  ["protractor", "📐", "각도기", "각의 크기를 재는 도구예요.", "A tool used to measure angles.", "각도기로 75° 재기"],
+  ["put together", "➕", "합치다", "여러 부분을 모으는 거예요.", "To combine parts into a whole.", "3 + 2 = 5를 합치기"],
+  ["pyramid", "🔺", "각뿔", "밑면이 다각형이고 옆면이 삼각형인 입체도형이에요.", "A solid with a polygon base and triangular faces meeting at a vertex.", "V = (1/3)Bh"],
+  ["Pythagorean Theorem", "📐", "피타고라스 정리", "직각삼각형에서 a² + b² = c²이 성립해요.", "In a right triangle, the squares of the legs add up to the square of the hypotenuse.", "3² + 4² = 5² → 9 + 16 = 25"],
+  ["quadrants", "📍", "사분면", "좌표평면을 네 부분으로 나눈 영역이에요.", "The four regions of the coordinate plane.", "제1사분면: x > 0, y > 0"],
+  ["quadrilateral", "⬜", "사각형", "변이 4개인 다각형이에요.", "A polygon with four sides.", "사다리꼴, 평행사변형, 직사각형"],
+  ["quart (qt)", "🥛", "쿼트", "액체 부피 단위예요.", "A customary unit of liquid volume.", "1 gallon = 4 quarts"],
+  ["quarter", "🪙", "25센트 동전, 4분의 1", "25센트짜리 동전이거나 4분의 1이에요.", "A U.S. coin worth 25 cents, or one of four equal parts.", "1 quarter = 25 cents = 1/4 dollar"],
+  ["quarter of", "🍕", "4분의 1", "전체를 4등분한 것 중 하나예요.", "One of four equal parts.", "1/4 of 20 = 5"],
+  ["quarter past", "⏱️", "15분 지난", "시계에서 15분이 지난 시각이에요.", "Fifteen minutes after the hour.", "2:15"],
+  ["quarter to", "⏱️", "15분 전", "다음 시각까지 15분 남은 시각이에요.", "Fifteen minutes before the hour.", "2:45 = 3시 15분 전"],
+  ["quarters", "🪙", "25센트 동전들", "25센트짜리 동전 여러 개예요.", "Several 25-cent coins.", "4 quarters = 1 dollar"],
+  ["quartiles", "📊", "사분위수", "자료를 4등분하는 값들이에요.", "Values that divide data into four equal parts.", "Q1, Q2(중앙값), Q3"],
+  ["quotient", "➗", "몫", "나눗셈의 결과예요.", "The result of dividing one number by another.", "12 ÷ 3 = 4 → 몫은 4"],
+  ["Quotient of Powers Property", "🔢", "거듭제곱의 나눗셈 성질", "aᵐ ÷ aⁿ = aᵐ⁻ⁿ이에요.", "When dividing powers with the same base, subtract the exponents.", "2⁵ ÷ 2² = 2³ = 8"],
+  ["radical sign", "√", "근호", "√ 기호예요.", "The symbol √ used for roots.", "√25 = 5"],
+  ["radicand", "√", "근호 안의 수", "√ 기호 안에 있는 수예요.", "The number under a radical sign.", "√25에서 25"],
+  ["radius", "⭕", "반지름", "원의 중심에서 원 위 한 점까지의 거리예요.", "The distance from the center of a circle to any point on the circle.", "지름이 10이면 반지름은 5"],
+  ["range", "📊", "범위", "자료의 최댓값에서 최솟값을 뺀 값이에요.", "The difference between the greatest and least values in data.", "2, 5, 9 → 범위 = 9 − 2 = 7"],
+  ["rate", "⚡", "비율", "서로 다른 단위의 두 양의 비예요.", "A ratio comparing two quantities with different units.", "60마일 / 1시간"],
+  ["ratio", "⚖️", "비", "두 수나 양을 나눈 관계예요.", "A comparison of two quantities by division.", "2 : 3 또는 2/3"],
+  ["ratio table", "📋", "비 표", "비율 관계를 표로 나타낸 것이에요.", "A table showing equivalent ratios.", "1:2, 2:4, 3:6"],
+  ["rational number", "🔢", "유리수", "분수로 나타낼 수 있는 수예요.", "A number that can be written as a fraction of two integers.", "1/2, −3, 0.75"],
+  ["ray", "➡️", "반직선", "한쪽 끝은 있고 다른 쪽은 끝없이 늘어난 선이에요.", "A part of a line with one endpoint that goes on forever in one direction.", "반직선 AB는 →AB로 씀"],
+  ["real numbers", "🔢", "실수", "유리수와 무리수를 모두 포함한 수예요.", "All rational and irrational numbers together.", "3, −1/2, √2, π"],
+  ["reciprocals", "🔄", "역수", "곱해서 1이 되는 수예요.", "Two numbers whose product is 1.", "3/4의 역수는 4/3"],
+  ["rectangle", "▭", "직사각형", "네 각이 모두 직각인 사각형이에요.", "A quadrilateral with four right angles.", "A = 가로 × 세로"],
+  ["rectangular prism", "📦", "직육면체", "여섯 면이 모두 직사각형인 입체도형이에요.", "A solid with six rectangular faces.", "V = 가로 × 세로 × 높이"],
+  ["reflection", "🪞", "대칭이동", "거울에 비친 것처럼 뒤집는 변환이에요.", "A transformation that flips a figure over a line.", "y축 대칭: (2, 3) → (−2, 3)"],
+  ["regroup", "🔁", "받아올림·받아내림", "십이나 백 단위로 묶어 다시 나타내는 거예요.", "To rename a number by trading groups of ten.", "10 1 → 1 묶음 1개를 10개로 바꿈"],
+  ["regular polygon", "⬢", "정다각형", "모든 변과 각이 같은 다각형이에요.", "A polygon with all sides and angles equal.", "정육각형"],
+  ["regular pyramid", "🔺", "정각뿔", "밑면이 정다각형인 각뿔이에요.", "A pyramid whose base is a regular polygon.", "밑면이 정사각형인 각뿔"],
+  ["relation", "🔗", "관계", "두 집합의 원소 사이의 관계예요.", "A set of pairs showing how elements of two sets are linked.", "{(1, 2), (2, 4)}"],
+  ["relative frequency", "📊", "상대도수", "도수를 전체 수로 나눈 값이에요.", "The frequency divided by the total number of data values.", "10번 중 4번 → 4/10 = 0.4"],
+  ["remainder", "➗", "나머지", "나누고 남은 수예요.", "The amount left over after division.", "13 ÷ 4 = 3 나머지 1"],
+  ["repeated addition", "➕", "반복 덧셈", "같은 수를 여러 번 더하는 거예요.", "Adding the same number over and over.", "5 + 5 + 5 = 3 × 5 = 15"],
+  ["repeating decimal", "🔁", "순환소수", "같은 숫자가 반복되는 소수예요.", "A decimal whose digits repeat forever.", "1/3 = 0.333…"],
+  ["rhombus", "◇", "마름모", "네 변의 길이가 모두 같은 사각형이에요.", "A quadrilateral with four equal sides.", "대각선이 서로 수직이등분"],
+  ["right angle", "📐", "직각", "90°인 각이에요.", "An angle that measures exactly 90°.", "ㄱ 모양의 각"],
+  ["right rectangular prism", "📦", "직사각형 기둥", "직사각형 여섯 면으로 이루어진 입체예요.", "A prism with six rectangular faces.", "상자 모양"],
+  ["right triangle", "📐", "직각삼각형", "한 각이 직각인 삼각형이에요.", "A triangle with one right angle.", "3, 4, 5 직각삼각형"],
+  ["rigid motion", "🚚", "강체 운동", "모양과 크기가 변하지 않는 이동이에요.", "A movement that keeps the size and shape of a figure.", "이동, 회전, 반사"],
+  ["rise", "⬆️", "올라간 거리", "기울기에서 세로 변화량이에요.", "The vertical change between two points on a line.", "기울기 = rise ÷ run"],
+  ["roll", "🎲", "굴리기", "주사위 등을 던지는 거예요.", "To toss a die so it lands on a face.", "주사위를 굴려 4가 나옴"],
+  ["rotation", "🔄", "회전", "한 점을 중심으로 돌리는 것이에요.", "A turn of a figure around a fixed point.", "90° 회전"],
+  ["round", "🔁", "반올림", "자릿수를 정해 어림하는 거예요.", "To replace a number with a nearby value at a given place.", "3.46 → 소수 첫째 자리에서 반올림 → 3.5"],
+  ["row", "➡️", "행", "가로로 줄지어 있는 것이에요.", "A horizontal line of items.", "표의 가로 줄"],
+  ["rule", "📜", "규칙", "패턴이나 함수를 나타내는 방법이에요.", "A statement that describes how to get from one value to the next.", "y = x + 2"],
+  ["run", "➡️", "가로 변화량", "기울기에서 가로 변화량이에요.", "The horizontal change between two points on a line.", "기울기 = rise ÷ run"],
+  ["same as", "🟰", "같은", "같은 것이에요.", "Identical to.", "5 × 2 same as 2 × 5"],
+  ["sample", "🎯", "표본", "전체 중에서 뽑은 일부 집단이에요.", "A part of a population chosen for study.", "학교 전체 중 100명 조사"],
+  ["sample space", "🎲", "표본공간", "가능한 모든 결과의 집합이에요.", "The set of all possible outcomes.", "동전 한 개: {앞면, 뒷면}"],
+  ["scale", "📏", "눈금", "그래프나 그림에서 단위의 크기예요.", "The numbers or marks that show units on a graph or drawing.", "그래프 한 칸 = 2"],
+  ["scale drawing", "🗺️", "축척 그림", "실제를 일정 비율로 줄인 그림이에요.", "A drawing that shows an object at a fixed ratio to its real size.", "1 cm = 10 m 지도"],
+  ["scale factor (of a dilation)", "🔍", "배율", "도형을 확대하거나 축소하는 비율이에요.", "The ratio by which a figure is enlarged or reduced.", "배율 3 → 길이가 3배"],
+  ["scale factor (of a scale drawing)", "🗺️", "축척 비율", "실제와 그림의 길이 비율이에요.", "The ratio of drawing length to real length.", "1 cm : 5 m → 축척 1 : 500"],
+  ["scale model", "🚂", "축척 모형", "실제 물건을 줄여 만든 모형이에요.", "A smaller version of a real object.", "비행기 모형"],
+  ["scalene triangle", "🔺", "부등변삼각형", "세 변의 길이가 모두 다른 삼각형이에요.", "A triangle with no equal sides.", "3 cm, 4 cm, 6 cm"],
+  ["scatter plot", "⚫", "산점도", "두 자료를 점으로 나타낸 그래프예요.", "A graph of points showing the relationship between two data sets.", "공부 시간과 점수 관계"],
+  ["scientific notation", "🔬", "과학적 표기법", "10의 거듭제곱을 이용해 큰 수나 작은 수를 나타내요.", "A way to write very large or small numbers using powers of 10.", "30000 = 3 × 10⁴"],
+  ["second (sec)", "⏱️", "초", "1분의 60분의 1이에요.", "One sixtieth of a minute.", "1 min = 60 sec"],
+  ["semicircle", "◗", "반원", "원의 절반이에요.", "Half of a circle.", "반지름 r인 반원 넓이 = (1/2)πr²"],
+  ["separate", "✂️", "나누다", "하나를 여러 부분으로 나누는 거예요.", "To divide into parts.", "8개를 두 묶음으로 나눔"],
+  ["seven", "7️⃣", "일곱, 7", "6 다음 수예요.", "The number 7.", "7 = 3 + 4"],
+  ["seventeen", "1️⃣7️⃣", "열일곱, 17", "16 다음 수예요.", "The number 17.", "17 = 10 + 7"],
+  ["shorter", "📏", "더 짧은", "길이가 더 짧은 거예요.", "Having less length.", "5 cm는 10 cm보다 짧음"],
+  ["shortest", "📏", "가장 짧은", "길이가 가장 짧은 거예요.", "Having the least length.", "세 막대 중 가장 짧은 것"],
+  ["side", "➖", "변", "다각형을 이루는 한 선분이에요.", "A line segment that forms part of a polygon.", "정사각형은 변이 4개"],
+  ["similar figures", "🔍", "닮음 도형", "모양은 같고 크기가 다른 도형이에요.", "Figures with the same shape but possibly different sizes.", "△ABC ∼ △DEF"],
+  ["similar solids", "🧊", "닮음 입체", "모양은 같고 크기가 다른 입체예요.", "Solids with the same shape but possibly different sizes.", "작은 정육면체와 큰 정육면체"],
+  ["similarity transformation", "🔍", "닮음 변환", "닮음을 만드는 변환이에요.", "A transformation that makes similar figures.", "확대 후 이동"],
+  ["simple interest", "💰", "단리", "원금에만 이자가 붙는 방식이에요.", "Interest calculated only on the original amount.", "I = P × r × t"],
+  ["simplest form", "✂️", "가장 간단한 형태", "약분해서 더 줄일 수 없는 형태예요.", "A fraction or expression that cannot be simplified further.", "6/8 = 3/4"],
+  ["simplest form (of an algebraic expression)", "🔤", "가장 간단한 식", "식을 더 간단히 정리한 형태예요.", "An expression with like terms combined and no unnecessary parts.", "2x + 3x = 5x"],
+  ["simulation", "🎲", "모의실험", "실제와 비슷한 상황을 흉내 낸 실험이에요.", "A model of a real situation used to predict outcomes.", "주사위 대신 컴퓨터로 굴리기"],
+  ["six", "6️⃣", "여섯, 6", "5 다음 수예요.", "The number 6.", "6 = 2 × 3"],
+  ["sixteen", "1️⃣6️⃣", "열여섯, 16", "15 다음 수예요.", "The number 16.", "16 = 4 × 4"],
+  ["sixths", "🍕", "6분의 1 조각들", "전체를 6등분한 조각이에요.", "Equal parts of a whole divided into six.", "6조각 중 1조각 = 1/6"],
+  ["slant height (of a pyramid)", "📏", "옆높이", "각뿔의 옆면 높이예요.", "The height of a triangular side face of a pyramid.", "옆면 삼각형의 높이"],
+  ["slide", "➡️", "평행이동", "도형을 밀어서 옮기는 거예요.", "A transformation that moves a figure without turning it.", "오른쪽으로 3칸 이동"],
+  ["slope", "📈", "기울기", "직선이 기울어진 정도예요.", "The steepness of a line, rise over run.", "m = (y₂ − y₁) ÷ (x₂ − x₁)"],
+  ["slope-intercept form", "📈", "기울기-절편 형태", "y = mx + b 꼴이에요.", "A linear equation written as y = mx + b.", "y = 2x + 3 → 기울기 2, y절편 3"],
+  ["solid", "🧊", "입체도형", "공간을 차지하는 도형이에요.", "A three-dimensional figure.", "정육면체, 구"],
+  ["solution (of an equation)", "✅", "해", "방정식을 참이 되게 하는 값이에요.", "A value that makes an equation true.", "x + 2 = 5 → x = 3"],
+  ["solution of an equation in two variables", "✅", "두 변수 방정식의 해", "두 변수 방정식을 참이 되게 하는 순서쌍이에요.", "An ordered pair that makes a two-variable equation true.", "y = x + 1 → (2, 3)"],
+  ["solution of an inequality", "✅", "부등식의 해", "부등식을 만족하는 값이에요.", "A value that makes an inequality true.", "x > 2 → x = 3"],
+  ["solution of a linear equation", "✅", "일차방정식의 해", "일차방정식을 참이 되게 하는 값이에요.", "A value that makes a linear equation true.", "2x = 6 → x = 3"],
+  ["solution set", "✅", "해집합", "모든 해의 모임이에요.", "The set of all solutions.", "x² = 4 → {−2, 2}"],
+  ["solution of a system of linear equations (in two variables)", "✅", "연립방정식의 해", "두 식을 동시에 만족하는 순서쌍이에요.", "An ordered pair that makes both equations true.", "x + y = 5, x − y = 1 → (3, 2)"],
+  ["sort", "🗂️", "분류하다", "기준에 따라 나누는 거예요.", "To group items by a rule.", "빨강, 파랑 구슬로 나누기"],
+  ["sphere", "⚽", "구", "한 점에서 같은 거리에 있는 점들로 된 입체예요.", "A round solid where every point is the same distance from the center.", "V = (4/3)πr³"],
+  ["square", "◼️", "정사각형", "네 변과 네 각이 모두 같은 사각형이에요.", "A rectangle with four equal sides.", "한 변 4 → 넓이 16"],
+  ["square root", "√", "제곱근", "제곱해서 어떤 수가 되는 수예요.", "A number that, multiplied by itself, gives the original number.", "√9 = 3 (3 × 3 = 9)"],
+  ["square unit", "🟦", "제곱 단위", "넓이를 재는 단위예요.", "A unit used to measure area.", "1 cm² = 1 cm × 1 cm"],
+  ["stack", "🧱", "쌓기", "물건을 위로 쌓는 거예요.", "To place items one on top of another.", "블록 3개 쌓기"],
+  ["standard form", "🔢", "표준형", "일반적인 표현 방식이에요.", "The usual way to write a number or equation.", "325 (표준형), 3×10² + 2×10 + 5 (전개형)"],
+  ["statistical question", "❓", "통계 질문", "답이 사람마다 다를 수 있는 질문이에요.", "A question that gets different answers from different people.", "우리 반 학생들은 하루에 몇 시간 자나요?"],
+  ["statistics", "📊", "통계", "자료를 모으고 분석하는 학문이에요.", "The science of collecting and analyzing data.", "평균, 그래프 분석"],
+  ["stem", "🌿", "줄기", "줄기와 잎 그림에서 줄기에 해당하는 숫자예요.", "The left digits of a stem-and-leaf plot.", "줄기 3 → 30대"],
+  ["stem-and-leaf plot", "🌿", "줄기와 잎 그림", "자료를 줄기와 잎으로 나타낸 그림이에요.", "A display that splits each data value into a stem and a leaf.", "줄기 4 | 잎 1 2 → 41, 42"],
+  ["straight angle", "📐", "평각", "180°인 각이에요.", "An angle that measures exactly 180°.", "직선 위의 각"],
+  ["subtract", "➖", "빼다", "수를 덜어내는 거예요.", "To take away one number from another.", "9 − 4 = 5"],
+  ["subtraction equation", "➖", "뺄셈 방정식", "뺄셈이 들어 있는 등식이에요.", "An equation that involves subtraction.", "x − 4 = 9 → x = 13"],
+  ["Subtraction Property of Equality", "⚖️", "뺄셈에 대한 등식의 성질", "등식의 양쪽에서 같은 수를 빼도 등식이 유지돼요.", "Subtracting the same number from both sides keeps an equation true.", "x + 3 = 7 → x = 4"],
+  ["Subtraction Property of Inequality", "⚖️", "뺄셈에 대한 부등식의 성질", "부등식의 양쪽에서 같은 수를 빼도 부등호 방향은 그대로예요.", "Subtracting the same number from both sides keeps an inequality true.", "x + 2 > 5 → x > 3"],
+  ["subtraction sentence", "➖", "뺄셈 문장", "뺄셈을 나타낸 문장이에요.", "A sentence that shows a subtraction problem.", "6 − 2 = 4"],
+  ["sum", "➕", "합", "더한 결과예요.", "The result of adding numbers.", "3 + 4 = 7 → 합은 7"],
+  ["supplementary angles", "📐", "보각", "두 각의 합이 180°인 두 각이에요.", "Two angles whose measures add up to 180°.", "120° + 60° = 180°"],
+  ["surface area", "📦", "겉넓이", "입체도형 겉면 전체의 넓이예요.", "The total area of all the outside faces of a solid.", "정육면체 한 변 2 → 겉넓이 24"],
+  ["survey", "📝", "설문조사", "여러 사람에게 질문해서 자료를 모으는 거예요.", "A way to collect data by asking people questions.", "좋아하는 과일 설문"],
+  ["system of linear equations", "✅", "연립일차방정식", "두 개 이상의 일차방정식을 묶은 것이에요.", "Two or more linear equations solved together.", "x + y = 5, x − y = 1"],
+  ["take apart", "✂️", "나누다", "전체를 부분으로 나누는 거예요.", "To separate a whole into parts.", "5를 2와 3으로 나누기"],
+  ["take away", "➖", "빼다", "덜어내는 거예요.", "To remove some items from a group.", "5개에서 2개를 덜어내면 3개"],
+  ["taller", "📏", "더 키 큰", "키가 더 큰 거예요.", "Having greater height.", "150 cm는 130 cm보다 큼"],
+  ["tally chart", "📋", "정리표", "눈금 세기로 자료를 정리한 표예요.", "A table that uses tally marks to record data.", "정, 정, 정 → 3"],
+  ["tally mark", "🖊️", "바른 세기 표시", "다섯 개씩 묶어 세는 표시예요.", "A mark used to count, grouped in fives.", "正 → 5"],
+  ["tape diagram", "🟦", "띠 그림", "길이로 양을 나타낸 그림이에요.", "A bar drawing that shows quantities as lengths.", "전체 12를 띠 3칸으로 나눔"],
+  ["ten", "🔟", "열, 10", "9 다음 수예요.", "The number 10.", "10 = 5 × 2"],
+  ["$10 bill", "💵", "10달러 지폐", "10달러짜리 지폐예요.", "A U.S. paper bill worth ten dollars.", "$10 = 1000 cents"],
+  ["ten frame", "🟦", "열 칸 틀", "10을 나타내는 도구예요.", "A tool with ten spaces to show numbers up to 10.", "칸 7개 채움 → 7"],
+  ["tens", "🔟", "십의 자리", "십 단위예요.", "Groups of ten.", "30 = 3 tens"],
+  ["tens place", "🔟", "십의 자리", "오른쪽에서 두 번째 자리예요.", "The place second from the right in a whole number.", "325에서 2"],
+  ["tenth", "🔟", "십분의 일", "1을 10으로 나눈 수예요.", "One of ten equal parts.", "1/10 = 0.1"],
+  ["tenths place", "🔟", "십분의 자리", "소수 첫째 자리예요.", "The first place to the right of the decimal point.", "0.3에서 3"],
+  ["term", "🔤", "항", "식을 더하거나 뺀 각 부분이에요.", "A part of an expression separated by + or −.", "3x + 5에서 항은 3x와 5"],
+  ["terminating decimal", "🔢", "유한소수", "소수점 아래가 끝나는 소수예요.", "A decimal that ends.", "0.25"],
+  ["theorem", "📜", "정리", "증명된 수학 명제예요.", "A statement that has been proven true.", "피타고라스 정리"],
+  ["theoretical probability", "🎲", "이론적 확률", "이론으로 계산한 확률이에요.", "A probability found by reasoning about all equally likely outcomes.", "주사위 짝수 확률 = 3/6 = 1/2"],
+  ["third quartile", "📊", "제3사분위수", "큰 쪽에서 자료를 4등분한 경계 값이에요.", "The median of the upper half of data.", "Q3는 상위 25%의 경계"],
+  ["thirds", "🍕", "3분의 1 조각들", "전체를 3등분한 조각이에요.", "Equal parts of a whole divided into three.", "3조각 중 1조각 = 1/3"],
+  ["thirteen", "1️⃣3️⃣", "열셋, 13", "12 다음 수예요.", "The number 13.", "13 = 10 + 3"],
+  ["thousand", "🔢", "천, 1000", "10의 세제곱이에요.", "Ten hundreds.", "1000 = 10³"],
+  ["thousands period", "🔢", "천의 자리 묶음", "네 번째 자리부터 세 자리 묶음이에요.", "The group of three digits to the left of the ones period.", "1,000의 1은 천의 자리 묶음"],
+  ["thousandth", "🔢", "천분의 일", "1을 1000으로 나눈 수예요.", "One of 1000 equal parts.", "1/1000 = 0.001"],
+  ["thousandths place", "🔢", "천분의 자리", "소수 셋째 자리예요.", "The third place to the right of the decimal point.", "0.125에서 5"],
+  ["three", "3️⃣", "셋, 3", "2 다음 수예요.", "The number 3.", "3 = 1 + 2"],
+  ["three-dimensional shape", "🧊", "입체도형", "길이, 너비, 높이가 있는 도형이에요.", "A shape with length, width, and height.", "정육면체, 원기둥"],
+  ["time interval", "⏱️", "시간 간격", "두 시각 사이의 길이예요.", "The amount of time between two times.", "1시에서 4시 사이는 3시간"],
+  ["ton (T)", "⚖️", "톤", "무게 단위예요.", "A customary unit of weight, equal to 2000 pounds.", "1 ton = 2000 lb"],
+  ["transformation", "🔄", "변환", "도형을 움직이거나 바꾸는 것이에요.", "A change in the position or size of a figure.", "이동, 회전, 반사, 확대"],
+  ["translation", "➡️", "평행이동", "도형을 같은 방향으로 옮기는 것이에요.", "Sliding a figure without turning or flipping it.", "(x, y) → (x + 3, y − 2)"],
+  ["transversal", "✂️", "횡단선", "두 직선과 만나는 직선이에요.", "A line that crosses two other lines.", "두 평행선을 가로지르는 선"],
+  ["trapezoid", "⏢", "사다리꼴", "한 쌍의 대변이 평행한 사각형이에요.", "A quadrilateral with exactly one pair of parallel sides.", "A = (1/2)(윗변 + 아랫변) × 높이"],
+  ["triangle", "🔺", "삼각형", "세 변으로 둘러싸인 도형이에요.", "A polygon with three sides.", "내각의 합 = 180°"],
+  ["twelve", "1️⃣2️⃣", "열둘, 12", "11 다음 수예요.", "The number 12.", "12 = 3 × 4"],
+  ["twenty", "2️⃣0️⃣", "스물, 20", "19 다음 수예요.", "The number 20.", "20 = 2 × 10"],
+  ["$20 bill", "💵", "20달러 지폐", "20달러짜리 지폐예요.", "A U.S. paper bill worth twenty dollars.", "$20 = 2000 cents"],
+  ["two", "2️⃣", "둘, 2", "1 다음 수예요.", "The number 2.", "2 = 1 + 1"],
+  ["two-dimensional shape", "🔷", "평면도형", "길이와 너비만 있는 도형이에요.", "A flat shape with length and width only.", "사각형, 원"],
+  ["two-way table", "📋", "이원분류표", "두 기준으로 분류한 표예요.", "A table that sorts data by two categories.", "남녀 × 좋아하는 과목"],
+  ["U.S. customary system", "🇺🇸", "미국 관습 단위", "피트, 파운드 등 미국의 단위 체계예요.", "The system of units used in the United States, such as feet and pounds.", "1 foot = 12 inches"],
+  ["unbiased sample", "🎯", "편향 없는 표본", "전체를 공정하게 대표하는 표본이에요.", "A sample that fairly represents the whole group.", "학교 학생을 무작위로 뽑아 조사"],
+  ["underestimate", "⬇️", "작게 어림", "실제보다 작게 어림한 값이에요.", "An estimate that is less than the actual value.", "51을 50으로 어림하면 과소 어림"],
+  ["unequal shares", "➗", "불균등 나눔", "크기가 다르게 나눈 것이에요.", "Parts that are not the same size.", "피자를 1/4, 3/4로 나눔"],
+  ["unit analysis", "🔢", "단위 분석", "단위를 계산에 넣어 확인하는 방법이에요.", "Using units to check or convert a calculation.", "60 mi/h × 2 h = 120 mi"],
+  ["unit cube", "🧊", "단위 정육면체", "한 변이 1인 정육면체예요.", "A cube with edges of length 1.", "부피 1 cubic unit"],
+  ["unit fraction", "🍕", "단위분수", "분자가 1인 분수예요.", "A fraction with numerator 1.", "1/3, 1/8"],
+  ["unit rate", "⚡", "단위 비율", "기준이 1인 비율이에요.", "A rate with a denominator of 1.", "시속 60마일 = 60 mi/h"],
+  ["unit square", "🟦", "단위 정사각형", "한 변이 1인 정사각형이에요.", "A square with sides of length 1.", "넓이 1 square unit"],
+  ["value of a ratio", "⚖️", "비의 값", "비를 나눗셈으로 계산한 값이에요.", "The quotient of the two numbers in a ratio.", "3 : 4의 값 = 3/4 = 0.75"],
+  ["variable", "🔤", "변수", "값이 변할 수 있는 문자예요.", "A letter that stands for a value that can change.", "x + 3에서 x"],
+  ["Venn diagram", "⭕", "벤다이어그램", "집합의 관계를 원으로 나타낸 그림이에요.", "A diagram with circles showing how sets overlap.", "두 원의 겹치는 부분 = 공통 원소"],
+  ["vertex", "📍", "꼭짓점", "도형의 모서리가 만나는 점이에요.", "The point where two sides of a figure meet.", "삼각형의 꼭짓점은 3개"],
+  ["vertex (of a solid)", "📍", "입체의 꼭짓점", "입체도형에서 모서리가 만나는 점이에요.", "The point where edges of a solid meet.", "정육면체의 꼭짓점은 8개"],
+  ["vertical angles", "✖️", "맞꼭지각", "마주 보는 두 각이에요.", "A pair of opposite angles formed by two intersecting lines.", "서로 마주 보는 두 각은 같음"],
+  ["vertices", "📍", "꼭짓점들", "꼭짓점 여러 개를 말해요.", "More than one vertex.", "사각형의 꼭짓점들"],
+  ["volume", "🧊", "부피", "입체가 차지하는 공간의 크기예요.", "The amount of space a solid takes up.", "직육면체 V = 가로 × 세로 × 높이"],
+  ["weight", "⚖️", "무게", "물건의 무거운 정도예요.", "How heavy an object is.", "사과의 무게 150 g"],
+  ["whole", "🍕", "전체", "모두 합친 하나 전체예요.", "All of something, not broken into parts.", "1 = 전체"],
+  ["whole numbers", "🔢", "자연수와 0", "0, 1, 2, 3, ... 같은 수예요.", "Zero and the counting numbers.", "0, 1, 2, 3"],
+  ["word form", "🔤", "글자 형태", "수를 글자로 쓴 형태예요.", "A number written out in words.", "25 = twenty-five"],
+  ["x-axis", "➡️", "x축", "좌표평면의 가로 축이에요.", "The horizontal number line on a coordinate plane.", "(3, 0)은 x축 위의 점"],
+  ["x-coordinate", "📍", "x좌표", "점의 가로 위치예요.", "The first number in an ordered pair.", "(3, 2)에서 x좌표는 3"],
+  ["x-intercept", "✖️", "x절편", "그래프가 x축과 만나는 점의 x값이에요.", "The x-value where a graph crosses the x-axis.", "y = 0일 때 x = 2 → (2, 0)"],
+  ["yard", "📏", "야드", "길이 단위예요.", "A customary unit of length, about 0.9 m.", "1 yard = 3 feet"],
+  ["y-axis", "⬆️", "y축", "좌표평면의 세로 축이에요.", "The vertical number line on a coordinate plane.", "(0, 4)는 y축 위의 점"],
+  ["y-coordinate", "📍", "y좌표", "점의 세로 위치예요.", "The second number in an ordered pair.", "(3, 2)에서 y좌표는 2"],
+  ["y-intercept", "✖️", "y절편", "그래프가 y축과 만나는 점의 y값이에요.", "The y-value where a graph crosses the y-axis.", "y = 2x + 3 → y절편 3"],
+  ["zero", "0️⃣", "영, 0", "없음을 나타내는 수예요.", "The number that represents none.", "5 − 5 = 0"]
+];
+
+// ===== 수학 용어에 맞는 그림 (도형, 수직선, 좌표평면, 그래프, 분수, 시계, 돈) =====
+const INK = "#1d3c8a", FILL = "#ffe38a", EDGE = "#8a6d00";
+const SVGNS = inner => `<svg viewBox="0 0 200 200" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">${inner}</svg>`;
+const CIRC = (r = 75, fill = FILL) => `<circle cx="100" cy="100" r="${r}" fill="${fill}" stroke="${EDGE}" stroke-width="4"/>`;
+const DOT = (x, y, r = 4.5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${INK}"/>`;
+const LN = (x1, y1, x2, y2, extra = "") => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${INK}" stroke-width="3" ${extra}/>`;
+const TX = (x, y, t, s = 18, c = INK) => `<text x="${x}" y="${y}" font-size="${s}" fill="${c}" text-anchor="middle" font-family="Times New Roman, serif">${t}</text>`;
+const POLY = (pts, fill = "#cfe3ff") => `<polygon points="${pts}" fill="${fill}" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`;
+const R = (x, y, w, h, fill = "#cfe3ff") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" stroke="${INK}" stroke-width="3"/>`;
+const SQ = (x, y, s = 40, fill = "#cfe3ff") => R(x, y, s, s, fill);
+const REG = (n, r = 75) => { const p = []; for (let i = 0; i < n; i++) { const a = (-90 + 360 * i / n) * Math.PI / 180; p.push((100 + r * Math.cos(a)).toFixed(1) + "," + (100 + r * Math.sin(a)).toFixed(1)); } return POLY(p.join(" ")); };
+const RAYS = (degs, vx = 40, vy = 165, len = 130) => degs.map(d => { const a = d * Math.PI / 180; return LN(vx, vy, (vx + len * Math.cos(a)).toFixed(1), (vy - len * Math.sin(a)).toFixed(1)); }).join("") + DOT(vx, vy);
+const RSQ = (x, y, s = 16) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="none" stroke="${INK}" stroke-width="2"/>`;
+const ARROW = (x, y) => POLY(`${x},${y} ${x - 12},${y - 7} ${x - 12},${y + 7}`, INK);
+const ARROWL = (x, y) => POLY(`${x},${y} ${x + 12},${y - 7} ${x + 12},${y + 7}`, INK);
+
+// 각
+const ANG_ACUTE = RAYS([0, 50]);
+const ANG_OBTUSE = RAYS([0, 125]);
+const ANG_RIGHT = RAYS([0, 90]) + RSQ(40, 149);
+const ANG_STRAIGHT = RAYS([0, 180], 100, 100, 80);
+const ANG = RAYS([0, 65]) + TX(90, 150, "∠", 22);
+const ANG_ROT = RAYS([0, 90]) + TX(72, 140, "θ", 22);
+const ANG_COMP = RAYS([0, 30, 90]);
+const ANG_SUPP = RAYS([0, 60, 180], 100, 130, 75);
+const ANG_ADJ = RAYS([0, 40, 110]);
+const VERT = LN(35, 40, 165, 160) + LN(35, 160, 165, 40);
+const PAR = LN(20, 70, 180, 70) + LN(20, 130, 180, 130);
+const PERP = LN(100, 25, 100, 175) + LN(25, 100, 175, 100) + RSQ(100, 86, 14);
+const LINE = LN(15, 100, 185, 100) + ARROW(190, 100) + ARROWL(10, 100);
+const SEG = LN(50, 100, 150, 100) + DOT(50, 100) + DOT(150, 100) + TX(50, 80, "A") + TX(150, 80, "B");
+const RAYP = LN(50, 100, 185, 100) + DOT(50, 100) + ARROW(190, 100);
+const ENDP = LN(50, 100, 150, 100) + DOT(50, 100) + DOT(150, 100);
+const POINT = DOT(100, 100, 5) + TX(100, 130, "P", 22);
+const VERTEX = POLY("100,35 35,160 165,160") + DOT(100, 35);
+
+// 삼각형
+const TRI_ACUTE = POLY("100,30 40,170 170,170");
+const TRI_OBTUSE = POLY("30,150 110,150 170,100");
+const TRI_RIGHT = POLY("40,160 40,40 160,160") + RSQ(40, 144);
+const TRI_EQUI = POLY("100,35 35,155 165,155");
+const TRI_ISO = POLY("100,35 50,165 150,165");
+const TRI_SCA = POLY("30,165 175,150 70,50");
+const TRI_LABELS = TRI_RIGHT + TX(22, 105, "a") + TX(100, 190, "b") + TX(128, 92, "c");
+const CONGR = POLY("20,160 80,160 50,80") + POLY("110,160 170,160 140,80");
+const SIMIL = POLY("20,170 70,170 45,130") + POLY("90,170 180,170 135,70");
+const COMPOSITE = POLY("30,90 110,90 110,160 30,160") + POLY("30,90 70,30 110,90", "#fff3c4");
+
+// 사각형, 다각형
+const RECTANGLE = POLY("40,60 160,60 160,140 40,140");
+const SQUARE = POLY("55,55 145,55 145,145 55,145");
+const PARALLELOGRAM = POLY("40,140 140,140 170,60 70,60");
+const RHOMBUS = POLY("100,30 170,100 100,170 30,100");
+const TRAPEZOID = POLY("50,150 150,150 125,60 75,60");
+const KITE = POLY("100,25 150,80 100,175 50,80");
+const QUAD = POLY("40,70 170,50 150,150 50,140");
+
+// 원
+const CIRCLE = CIRC() + DOT(100, 100);
+const RADIUS = CIRC() + LN(100, 100, 175, 100) + DOT(100, 100) + TX(138, 92, "r");
+const DIAMETER = CIRC() + LN(25, 100, 175, 100) + DOT(100, 100) + TX(100, 92, "d");
+const CIRCUM = CIRC() + TX(100, 192, "C = 2πr", 16);
+const PI_ = CIRC() + TX(100, 118, "π", 60);
+const SEMI = `<path d="M25 150 A75 75 0 0 1 175 150 Z" fill="${FILL}" stroke="${EDGE}" stroke-width="4"/>` + LN(25, 150, 175, 150);
+const SPHERE = CIRC() + `<ellipse cx="100" cy="100" rx="75" ry="22" fill="none" stroke="${EDGE}" stroke-width="3"/>`;
+
+// 입체도형
+const CUBE = POLY("50,70 130,70 130,150 50,150", "#ffe38a") + POLY("50,70 90,40 170,40 130,70", "#fff3c4") + POLY("130,70 170,40 170,120 130,150", "#ffd27a");
+const RPRISM = POLY("40,80 130,80 130,150 40,150", "#ffe38a") + POLY("40,80 70,55 160,55 130,80", "#fff3c4") + POLY("130,80 160,55 160,125 130,150", "#ffd27a");
+const TPRISM = LN(30, 150, 90, 110) + LN(90, 150, 150, 110) + LN(60, 80, 120, 40) + POLY("30,150 90,150 60,80", "#ffe38a") + POLY("90,110 150,110 120,40", "#fff3c4");
+const PYRAMID = LN(105, 30, 40, 150) + LN(105, 30, 130, 150) + LN(105, 30, 170, 120) + LN(105, 30, 80, 120) + POLY("40,150 130,150 170,120 80,120", "#ffe38a");
+const CYL = `<rect x="45" y="45" width="110" height="110" fill="${FILL}"/>` + LN(45, 45, 45, 155) + LN(155, 45, 155, 155) + `<ellipse cx="100" cy="155" rx="55" ry="16" fill="#ffd27a" stroke="${EDGE}" stroke-width="3"/>` + `<ellipse cx="100" cy="45" rx="55" ry="16" fill="#fff3c4" stroke="${EDGE}" stroke-width="3"/>`;
+const CONE = POLY("100,25 40,160 160,160", "#ffe38a") + `<ellipse cx="100" cy="160" rx="60" ry="18" fill="#ffd27a" stroke="${EDGE}" stroke-width="3"/>`;
+const NET = SQ(80, 20) + SQ(40, 60) + SQ(80, 60) + SQ(120, 60) + SQ(160, 60) + SQ(80, 100);
+
+// 변환
+const DIL = POLY("40,170 160,170 100,40") + POLY("70,150 130,150 100,100", "#fff3c4") + DOT(100, 40);
+const TRANS = SQ(25, 110, 50) + SQ(125, 50, 50, "#fff3c4") + LN(80, 130, 120, 70);
+const REFL = LN(100, 15, 100, 185, 'stroke-dasharray="6 5"') + POLY("40,150 85,60 40,60") + POLY("160,150 115,60 160,60", "#fff3c4");
+const ROT = `<path d="M100 25 A75 75 0 1 1 25 100" fill="none" stroke="${INK}" stroke-width="5"/>` + DOT(100, 100, 5) + POLY("25,100 14,86 36,86", INK);
+
+// 수직선
+const NLB = (() => { let s = LN(15, 110, 185, 110); for (let k = -5; k <= 5; k++) { const x = 100 + k * 16; s += LN(x, 104, x, 116) + TX(x, 134, String(k), 12); } return s; })();
+const RED = (x1, x2) => `<line x1="${x1}" y1="110" x2="${x2}" y2="110" stroke="#e0412b" stroke-width="7"/>`;
+const NL_ABS = NLB + RED(20, 100) + RED(100, 180) + DOT(20, 110) + DOT(180, 110) + TX(100, 70, "|−5| = 5", 18) + TX(100, 52, "|5| = 5", 18);
+const NL_NEG = NLB + RED(20, 100);
+const NL_POS = NLB + RED(100, 180);
+const NL_OPP = NLB + DOT(52, 110) + DOT(148, 110) + TX(52, 84, "−3", 16) + TX(148, 84, "3", 16);
+const INEQ = NLB + `<line x1="100" y1="110" x2="185" y2="110" stroke="#e0412b" stroke-width="7"/>` + `<circle cx="132" cy="110" r="6" fill="#fff" stroke="${INK}" stroke-width="3"/>`;
+
+// 좌표평면
+const CP = LN(20, 100, 185, 100) + LN(100, 15, 100, 185) + TX(192, 96, "x", 16) + TX(110, 22, "y", 16);
+const COORD = CP + DOT(140, 60) + TX(150, 52, "(3, 2)", 14);
+const ORIGIN = CP + DOT(100, 100) + TX(114, 120, "O", 16);
+const QUADP = CP + TX(150, 60, "I", 18) + TX(50, 60, "II", 18) + TX(50, 150, "III", 18) + TX(150, 150, "IV", 18);
+const XC = CP + DOT(140, 100) + TX(140, 120, "x", 16);
+const YC = CP + DOT(100, 60) + TX(118, 60, "y", 16);
+const INTER = CP + LN(40, 160, 160, 40);
+const SLOPE = LN(40, 160, 160, 40) + LN(40, 160, 160, 160) + LN(160, 160, 160, 40) + TX(100, 182, "run", 14) + TX(180, 105, "rise", 14);
+const LINEFN = CP + LN(40, 160, 160, 40);
+const LINEGRAPH = `<polyline points="30,140 70,95 110,115 150,55 180,75" fill="none" stroke="${INK}" stroke-width="4"/>` + [[30, 140], [70, 95], [110, 115], [150, 55], [180, 75]].map(([x, y]) => DOT(x, y)).join("") + LN(20, 170, 185, 170) + LN(20, 30, 20, 170);
+const SCAT = LN(20, 170, 185, 170) + LN(20, 30, 20, 170) + [[40, 140], [60, 120], [80, 110], [100, 90], [120, 80], [140, 60], [160, 45]].map(([x, y]) => DOT(x, y, 5)).join("");
+
+// 그래프, 자료
+const BARS = (vals, colors) => { let s = LN(25, 170, 185, 170) + LN(25, 30, 25, 170); vals.forEach((v, i) => { s += `<rect x="${40 + i * 24}" y="${170 - v}" width="18" height="${v}" fill="${colors ? colors[i % colors.length] : "#5aa0ff"}" stroke="${INK}" stroke-width="2"/>`; }); return s; };
+const BAR_G = BARS([60, 110, 80, 140]);
+const DBL = BARS([60, 110, 80, 140, 50, 90], ["#5aa0ff", "#ff9f43"]);
+const HIST = [40, 90, 120, 70].map((v, i) => `<rect x="${30 + i * 36}" y="${170 - v}" width="36" height="${v}" fill="#7fd1a8" stroke="${INK}" stroke-width="2"/>`).join("") + LN(25, 170, 185, 170) + LN(25, 30, 25, 170);
+const PICG = [4, 2, 5].map((n, r) => Array.from({ length: n }, (_, c) => DOT(40 + c * 26, 60 + r * 45, 8)).join("")).join("");
+const LINEPLOT = LN(20, 120, 185, 120) + [[40, 1], [70, 2], [100, 3], [130, 2], [160, 1]].map(([x, c]) => Array.from({ length: c }, (_, k) => TX(x, 112 - k * 16, "x", 18)).join("")).join("");
+const BOX = LN(20, 100, 180, 100) + `<rect x="60" y="70" width="80" height="60" fill="#cfe3ff" stroke="${INK}" stroke-width="3"/>` + LN(100, 70, 100, 130) + LN(30, 100, 60, 100) + LN(140, 100, 170, 100) + LN(30, 85, 30, 115) + LN(170, 85, 170, 115);
+const STEM = TX(100, 60, "2 | 1 4 8", 22) + TX(100, 100, "3 | 0 5", 22) + TX(100, 140, "4 | 2 2 7", 22);
+const TALLY = LN(40, 40, 40, 160) + LN(70, 40, 70, 160) + LN(100, 40, 100, 160) + LN(130, 40, 130, 160) + `<line x1="20" y1="130" x2="150" y2="60" stroke="${INK}" stroke-width="6"/>`;
+const VENN = `<circle cx="75" cy="100" r="50" fill="rgba(90,160,255,.35)" stroke="${INK}" stroke-width="3"/><circle cx="125" cy="100" r="50" fill="rgba(255,190,80,.35)" stroke="${INK}" stroke-width="3"/>`;
+const SCALE = LN(100, 40, 100, 160) + LN(40, 60, 160, 60) + POLY("80,165 120,165 100,150", FILL) + LN(40, 60, 40, 95) + LN(160, 60, 160, 95) + `<path d="M25 95 Q40 120 55 95 Z" fill="${FILL}" stroke="${EDGE}" stroke-width="3"/>` + `<path d="M145 95 Q160 120 175 95 Z" fill="${FILL}" stroke="${EDGE}" stroke-width="3"/>`;
+const BARMODEL = R(20, 80, 160, 40) + LN(100, 80, 100, 120);
+
+// 시계
+const CLOCK = (h, m) => {
+  const ha = ((h % 12) * 30 + m * 0.5) * Math.PI / 180, ma = m * 6 * Math.PI / 180;
+  const hand = (a, L, w) => `<line x1="100" y1="100" x2="${(100 + L * Math.sin(a)).toFixed(1)}" y2="${(100 - L * Math.cos(a)).toFixed(1)}" stroke="${INK}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let t = CIRC(78, "#fff");
+  for (let i = 0; i < 12; i++) { const a = i * 30 * Math.PI / 180; t += `<line x1="${(100 + 64 * Math.sin(a)).toFixed(1)}" y1="${(100 - 64 * Math.cos(a)).toFixed(1)}" x2="${(100 + 72 * Math.sin(a)).toFixed(1)}" y2="${(100 - 72 * Math.cos(a)).toFixed(1)}" stroke="${EDGE}" stroke-width="3"/>`; }
+  return t + hand(ha, 40, 8) + hand(ma, 60, 4) + DOT(100, 100, 5);
+};
+const DIG = t => `<rect x="10" y="60" width="180" height="80" rx="14" fill="#1b1b1b"/><text x="100" y="118" font-size="40" fill="#7CFF6B" text-anchor="middle" font-family="monospace">${t}</text>`;
+
+// 분수 (원 분할)
+const PIE = (n, k) => {
+  if (n === 1) return CIRC(75, k ? "#7fb6ff" : "#fff");
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const a = (-90 + 360 * i / n) * Math.PI / 180, b = (-90 + 360 * (i + 1) / n) * Math.PI / 180;
+    const x1 = 100 + 75 * Math.cos(a), y1 = 100 + 75 * Math.sin(a), x2 = 100 + 75 * Math.cos(b), y2 = 100 + 75 * Math.sin(b);
+    s += `<path d="M100 100 L${x1.toFixed(1)} ${y1.toFixed(1)} A75 75 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z" fill="${i < k ? "#7fb6ff" : "#fff"}" stroke="${INK}" stroke-width="3"/>`;
+  }
+  return s;
+};
+const GRID = (rows, cols, filled) => {
+  const cw = 180 / cols, ch = 180 / rows; let s = "";
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const k = r * cols + c;
+    s += `<rect x="${10 + c * cw}" y="${10 + r * ch}" width="${cw}" height="${ch}" fill="${k < filled ? "#ffd24d" : "#fff"}" stroke="${INK}" stroke-width="2"/>`;
+  }
+  return s;
+};
+
+// 돈
+const COIN = (t, fill, edge) => `<circle cx="100" cy="100" r="75" fill="${fill}" stroke="${edge}" stroke-width="6"/><circle cx="100" cy="100" r="58" fill="none" stroke="${edge}" stroke-width="2"/>` + TX(100, 117, t, 44, "#333");
+const BILL = t => `<rect x="15" y="55" width="170" height="90" rx="8" fill="#b9e3b0" stroke="#2f6b2a" stroke-width="4"/><circle cx="100" cy="100" r="30" fill="none" stroke="#2f6b2a" stroke-width="3"/>` + TX(100, 115, t, 40, "#2f6b2a");
+
+// 용어 → 그림
+// column: 1~100 표에서 6열(세로 줄)을 강조
+const COLGRID = (() => { const cw = 18; let s = ""; for (let r = 0; r < 10; r++) for (let c = 0; c < 10; c++) { const x = 10 + c * cw, y = 10 + r * cw, n = r * 10 + c + 1; s += `<rect x="${x}" y="${y}" width="${cw}" height="${cw}" fill="${c === 5 ? "#ffe35a" : "#fff"}" stroke="${INK}" stroke-width="1"/>` + TX(x + cw / 2, y + cw / 2 + 4, n, 9); } return s; })();
+// common multiples: 2의 배수와 3의 배수를 수직선 위치로 나타내고, 공통 배수(6, 12, 18)를 강조
+const CMULT = (() => {
+  const row = (mults, y, col) => mults.map(v => { const x = 8 + v * 9, common = v % 6 === 0; return `<circle cx="${x}" cy="${y}" r="11" fill="${common ? "#ffe35a" : "#fff"}" stroke="${col}" stroke-width="2"/>` + TX(x, y + 5, v, 11, INK); }).join("");
+  return TX(100, 25, "2의 배수", 15) + row([2, 4, 6, 8, 10, 12, 14, 16, 18], 55, "#2f6bd0") + TX(100, 115, "3의 배수", 15) + row([3, 6, 9, 12, 15, 18], 145, "#d33") + TX(100, 185, "공배수: 6, 12, 18", 13, "#8a6d00");
+})();
+// above / below / beside: 물체(사각형)와 공(원)의 위치 관계
+const ABOVE = R(55, 120, 90, 40) + `<circle cx="100" cy="85" r="18" fill="#ff6b6b" stroke="#a33" stroke-width="3"/>` + TX(100, 185, "above", 18);
+const BELOW = R(55, 50, 90, 40) + `<circle cx="100" cy="150" r="18" fill="#ff6b6b" stroke="#a33" stroke-width="3"/>` + TX(100, 25, "below", 18);
+const BESIDE = R(30, 110, 70, 50) + `<circle cx="150" cy="135" r="18" fill="#ff6b6b" stroke="#a33" stroke-width="3"/>` + TX(100, 185, "beside", 18);
+// benchmark: 0, 1/2, 1 기준점이 있는 수직선
+const BENCH = TX(100, 60, "benchmark", 18) + LN(20, 110, 180, 110) + LN(20, 100, 20, 120) + LN(100, 100, 100, 120) + LN(180, 100, 180, 120) + DOT(100, 110, 6) + DOT(180, 110, 6) + TX(20, 142, "0", 18) + TX(100, 142, "1/2", 18) + TX(180, 142, "1", 18);
+// category: 같은 기준끼리 묶고 눈금으로 세기
+const CATEG = R(20, 30, 70, 22, "#2f6bd0") + R(20, 62, 70, 22, "#2f6bd0") + R(20, 94, 70, 22, "#2f6bd0") + LN(100, 20, 100, 180, 'stroke-width="2" stroke="#999"') + `<circle cx="140" cy="52" r="11" fill="#d33"/><circle cx="140" cy="96" r="11" fill="#d33"/>` + LN(35, 140, 35, 170) + LN(50, 140, 50, 170) + LN(65, 140, 65, 170) + LN(125, 140, 125, 170) + LN(140, 140, 140, 170) + TX(50, 192, "blue", 16, "#2f6bd0") + TX(140, 192, "red", 16, "#d33");
+// bar model: You 5 / Friend 2 + 3
+const BARMODEL2 = TX(40, 77, "You", 18, "#d33") + R(70, 55, 120, 34, "#fff") + TX(130, 78, "5", 20) + TX(40, 137, "Friend", 18, "#2f7fcf") + R(70, 110, 48, 34, "#fff") + TX(94, 133, "2", 20) + R(118, 110, 72, 34, "#fff") + TX(154, 133, "3", 20);
+
+const PIC = {
+  "circle": CIRCLE, "center (of a circle)": CIRCLE, "center of rotation": CIRCLE, "radius": RADIUS, "diameter": DIAMETER, "circumference": CIRCUM, "pi (π)": PI_, "semicircle": SEMI, "hemisphere": SEMI, "sphere": SPHERE,
+  "cone": CONE, "cylinder": CYL, "curved surface": CYL, "cross section": CYL,
+  "cube": CUBE, "unit cube": CUBE, "cubic unit": CUBE, "face": CUBE, "edge": CUBE, "vertex (of a solid)": CUBE, "vertices": CUBE, "volume": CUBE, "solid": CUBE, "three-dimensional shape": CUBE, "polyhedron": CUBE, "similar solids": CUBE,
+  "rectangular prism": RPRISM, "right rectangular prism": RPRISM,
+  "prism": TPRISM, "base (of a prism)": TPRISM, "lateral surface area (of a prism)": TPRISM,
+  "pyramid": PYRAMID, "regular pyramid": PYRAMID, "slant height (of a pyramid)": PYRAMID,
+  "net": NET, "surface area": NET,
+  "triangle": TRI_ACUTE, "acute triangle": TRI_ACUTE, "obtuse triangle": TRI_OBTUSE, "right triangle": TRI_RIGHT, "equilateral triangle": TRI_EQUI, "equiangular triangle": TRI_EQUI, "isosceles triangle": TRI_ISO, "scalene triangle": TRI_SCA,
+  "hypotenuse": TRI_LABELS, "legs": TRI_LABELS, "Pythagorean Theorem": TRI_LABELS,
+  "congruent figures": CONGR, "similar figures": SIMIL, "composite figure": COMPOSITE,
+  "rectangle": RECTANGLE, "area": RECTANGLE, "perimeter": RECTANGLE, "square": SQUARE, "square unit": SQUARE, "unit square": SQUARE, "perfect square": SQUARE, "flat surface": R(30, 60, 140, 80), "two-dimensional shape": TRI_ACUTE,
+  "parallelogram": PARALLELOGRAM, "rhombus": RHOMBUS, "trapezoid": TRAPEZOID, "kite": KITE, "quadrilateral": QUAD,
+  "above": ABOVE, "below": BELOW, "beside": BESIDE, "benchmark": BENCH, "category": CATEG,
+  "common factor": (() => { const N = (x, y, t, red) => (red ? `<circle cx="${x}" cy="${y}" r="15" fill="none" stroke="#d33" stroke-width="2.5"/>` : "") + TX(x, y + 6, t, 18, "#223"); return TX(100, 22, "Factors of 8", 15, "#223") + [[40, "1", 1], [80, "2", 1], [120, "4", 1], [160, "8", 0]].map(([x, t, r]) => N(x, 45, t, r)).join("") + TX(100, 85, "common factors", 15, "#d33") + TX(100, 118, "Factors of 12", 15, "#223") + [[25, "1", 1], [55, "2", 1], [85, "3", 0], [115, "4", 1], [145, "6", 0], [175, "12", 0]].map(([x, t, r]) => N(x, 150, t, r)).join(""); })(),
+  "array": [0, 1, 2].map(r => [0, 1, 2, 3].map(c => DOT(25 + c * 50, 50 + r * 50, 11)).join("")).join(""),
+  "in front of": (() => { const F = (x, y, s, c) => `<g transform="translate(${x},${y}) scale(${s})"><circle cx="0" cy="-40" r="14" fill="#f5c9a0" stroke="#5a3b1e" stroke-width="2"/><rect x="-16" y="-24" width="32" height="44" rx="10" fill="${c}" stroke="#223" stroke-width="2"/><line x1="-8" y1="20" x2="-8" y2="48" stroke="#223" stroke-width="5" stroke-linecap="round"/><line x1="8" y1="20" x2="8" y2="48" stroke="#223" stroke-width="5" stroke-linecap="round"/></g>`; return F(130, 105, 0.75, "#5aa0ff") + F(70, 135, 1, "#ff9f43") + TX(70, 22, "front", 16) + TX(130, 40, "back", 16); })(),
+  "behind": (() => { const F = (x, y, s, c) => `<g transform="translate(${x},${y}) scale(${s})"><circle cx="0" cy="-40" r="14" fill="#f5c9a0" stroke="#5a3b1e" stroke-width="2"/><rect x="-16" y="-24" width="32" height="44" rx="10" fill="${c}" stroke="#223" stroke-width="2"/><line x1="-8" y1="20" x2="-8" y2="48" stroke="#223" stroke-width="5" stroke-linecap="round"/><line x1="8" y1="20" x2="8" y2="48" stroke="#223" stroke-width="5" stroke-linecap="round"/></g>`; return F(130, 105, 0.75, "#5aa0ff") + F(70, 135, 1, "#ff9f43") + TX(130, 40, "behind", 16, "#e0412b") + TX(70, 22, "in front", 16); })(),
+  "increase": (() => { const A = (x1, x2, y) => `<line x1="${x1}" y1="${y}" x2="${x2 - 8}" y2="${y}" stroke="#3a7bc8" stroke-width="4"/><polygon points="${x2},${y} ${x2 - 12},${y - 7} ${x2 - 12},${y + 7}" fill="#3a7bc8"/>`; return TX(30, 105, "522", 24, "#223") + TX(100, 105, "532", 24, "#223") + TX(170, 105, "542", 24, "#223") + A(52, 78, 100) + A(122, 148, 100) + TX(65, 88, "+10", 14, "#3a7bc8") + TX(135, 88, "+10", 14, "#3a7bc8"); })(),
+  "decrease": (() => { const A = (x1, x2, y) => `<line x1="${x1}" y1="${y}" x2="${x2 - 8}" y2="${y}" stroke="#e0412b" stroke-width="4"/><polygon points="${x2},${y} ${x2 - 12},${y - 7} ${x2 - 12},${y + 7}" fill="#e0412b"/>`; return TX(30, 105, "542", 24, "#223") + TX(100, 105, "532", 24, "#223") + TX(170, 105, "522", 24, "#223") + A(52, 78, 100) + A(122, 148, 100) + TX(65, 88, "−10", 14, "#e0412b") + TX(135, 88, "−10", 14, "#e0412b"); })(),
+  "pentagon": REG(5), "polygon": REG(5), "regular polygon": REG(6), "hexagon": REG(6), "octagon": REG(8),
+  "angle": ANG, "acute angle": ANG_ACUTE, "obtuse angle": ANG_OBTUSE, "right angle": ANG_RIGHT, "straight angle": ANG_STRAIGHT, "complementary angles": ANG_COMP, "supplementary angles": ANG_SUPP, "adjacent angles": ANG_ADJ, "vertical angles": VERT, "intersecting lines": VERT, "angle of rotation": ANG_ROT,
+  "parallel lines": PAR, "transversal": PAR + LN(60, 20, 140, 180), "perpendicular lines": PERP, "line": LINE, "line segment": SEG, "ray": RAYP, "endpoints": ENDP, "point": POINT, "vertex": VERTEX,
+  "rotation": ROT, "reflection": REFL, "line of reflection": REFL, "line of symmetry": REFL, "line symmetry": REFL, "translation": TRANS, "slide": TRANS, "rigid motion": TRANS, "image": TRANS, "dilation": DIL, "center of dilation": DIL, "scale factor (of a dilation)": DIL, "similarity transformation": DIL,
+  "number line": NLB, "open number line": NLB, "integers": NLB, "absolute value": NL_ABS, "negative numbers": NL_NEG, "positive numbers": NL_POS, "opposites": NL_OPP, "graph of an inequality": INEQ,
+  "coordinate plane": COORD, "origin": ORIGIN, "x-axis": CP, "y-axis": CP, "quadrants": QUADP, "ordered pair": COORD, "x-coordinate": XC, "y-coordinate": YC, "x-intercept": INTER, "y-intercept": INTER, "slope": SLOPE, "rise": SLOPE, "run": SLOPE, "linear function": LINEFN, "line of best fit": LINEFN, "line of fit": LINEFN, "line graph": LINEGRAPH, "scatter plot": SCAT,
+  "bar graph": BAR_G, "chart": BAR_G, "data": BAR_G, "double bar graph": DBL, "histogram": HIST, "picture graph": PICG, "line plot": LINEPLOT, "box-and-whisker plot": BOX, "stem-and-leaf plot": STEM, "tally chart": TALLY, "tally mark": TALLY, "Venn diagram": VENN, "balance scale": SCALE, "bar model": BARMODEL2, "tape diagram": BARMODEL, "part-part-whole model": BARMODEL,
+  "analog clock": CLOCK(10, 10), "o'clock": CLOCK(3, 0), "hour hand": CLOCK(3, 0), "minute hand": CLOCK(12, 45), "half hour": CLOCK(6, 30), "quarter past": CLOCK(2, 15), "quarter to": CLOCK(2, 45), "midnight": CLOCK(12, 0), "noon": CLOCK(12, 0), "a.m.": CLOCK(7, 30), "p.m.": CLOCK(3, 0), "elapsed time": CLOCK(2, 15), "digital clock": DIG("10:45"),
+  "dime": COIN("10¢", "#d9dde3", "#7d8794"), "nickel": COIN("5¢", "#c9ccd1", "#6b707a"), "penny": COIN("1¢", "#e0a070", "#8a4b1f"), "quarter": COIN("25¢", "#dfe3e8", "#6d7784"), "quarters": COIN("25¢", "#dfe3e8", "#6d7784"), "cents": COIN("¢", "#dfe3e8", "#6d7784"),
+  "$1 bill": BILL("$1"), "dollar": BILL("$1"), "$5 bill": BILL("$5"), "$10 bill": BILL("$10"), "$20 bill": BILL("$20"),
+  "fraction": PIE(4, 3), "numerator": PIE(4, 3), "denominator": PIE(4, 3), "proper fraction": PIE(4, 3), "unit fraction": PIE(3, 1), "halves": PIE(2, 1), "half of": PIE(2, 1), "equal shares": PIE(2, 1), "fourths": PIE(4, 1), "fourth of": PIE(4, 1), "quarter of": PIE(4, 1), "thirds": PIE(3, 1), "sixths": PIE(6, 1), "eighths": PIE(8, 3), "whole": PIE(1, 1), "equivalent fractions": PIE(4, 2), "common denominator": PIE(6, 3),
+  "column": COLGRID, "common multiples": CMULT, "ten frame": GRID(2, 5, 7), "five frame": GRID(1, 5, 3), "hundred chart": GRID(10, 10, 0), "120 chart": GRID(12, 10, 0),
+};
+
+// 숫자 단어 → 숫자, 기호 용어 → 기호
+const NUMW = { zero: "0", one: "1", two: "2", three: "3", four: "4", five: "5", six: "6", seven: "7", eight: "8", nine: "9", ten: "10", eleven: "11", twelve: "12", thirteen: "13", fourteen: "14", fifteen: "15", sixteen: "16", seventeen: "17", eighteen: "18", nineteen: "19", twenty: "20", hundred: "100", thousand: "1,000" };
+const SYMW = { "plus sign": "+", "plus": "+", "minus sign": "−", "minus": "−", "multiplication symbol": "×", "division symbol": "÷", "equal sign": "=", "equal to (=)": "=", "equals": "=", "equal": "=", "same as": "=", "greater than": "&gt;", "greater than (>)": "&gt;", "less than": "&lt;", "less than (<)": "&lt;", "radical sign": "√", "square root": "√", "cube root": "∛", "radicand": "√", "percent": "%", "degree (°)": "°", "decimal point": "0.5", "dollar sign": "$", "cent sign": "¢", "inequality": "≤", "left": "←", "right": "→", "next to": "↔", "irrational number": "π", "inverse operations": "+ −" };
+
+// 그림이 어려운 단어: 간단한 수식·기호·예시로 대신 표시
+const fbox = (t, big) => `<div style="font-size:${big ? 34 : 19}px;font-family:'Times New Roman',serif;color:${INK};line-height:1.35;word-break:break-word;text-align:center">${t.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</div>`;
+const FORMULA = {
+  "Addition Property of Equality": "x − 2 + 2 = 5 + 2", "adjacent angles": "∠1 와 ∠2: 한 변 공유", "Additive Inverse Property": "a + (−a) = 0",
+  "biased sample": "표본 ≠ 전체", "classify": "A, B, C → 기준으로 묶기", "Commutative Property of Addition": "a + b = b + a",
+  "Commutative Property of Multiplication": "a × b = b × a", "compound event": "(앞, 앞), (앞, 뒤), (뒤, 앞), (뒤, 뒤)", "congruent sides": "AB = CD",
+  "constant": "y = 2x + 5 → 5는 상수", "constant of proportionality": "y = kx (k: 비례상수)", "count": "1, 2, 3, 4 …",
+  "count back": "10 → 9 → 8 → 7", "cross products": "a/b = c/d → a × d, b × c", "curve": "y = x²", "decade number": "40 = 4 × 10",
+  "dependent variable": "y = 2x (y: 종속변수)", "digit": "3 | 2 | 5", "discount": "$20 × 25% = $5", "divisible": "12 ÷ 3 = 4 (나머지 0)",
+  "equal groups": "4 × 3 = 12", "equivalent rates": "60 mi/h = 120 mi/2 h", "evaluate": "2x + 1, x = 3 → 7", "even": "2, 4, 6, 8 …",
+  "event": "{2, 4, 6}", "experiment": "가설 → 실험 → 결과", "experimental probability": "48/100 = 0.48", "exterior angles": "외각의 합 = 360°",
+  "factor tree": "12 → 2 × 6 → 2 × 2 × 3", "factors": "12 = 1 × 12 = 2 × 6 = 3 × 4", "favorable outcomes": "2, 4, 6", "fewer": "3 < 5",
+  "first quartile": "Q1 = 하위 25% 경계", "five-number summary": "min · Q1 · 중앙값 · Q3 · max", "frequency": "도수 = 5", "frequency table": "점수 | 학생 수",
+  "function rule": "y = x + 3", "Fundamental Counting Principle": "3 × 2 = 6", "heavier": "5 kg > 2 kg", "height": "A = (1/2) × 밑변 × 높이",
+  "hour": "1 h = 60 min", "hundreds place": "3 | 2 | 5 → 3 = 300", "hundredths place": "0.25 → 5 = 0.05", "independent variable": "y = 2x (x: 독립변수)",
+  "indirect measurement": "높이 : 그림자 길이 = 비", "input": "f(x) = x + 1, x = 3", "interest": "$100 × 5% = $5", "interior angles": "내각의 합 = 180°",
+  "join": "2 + 3 = 5", "joint frequency": "남 ∩ 농구 → 도수", "key": "■ = 남학생", "lateral surface area (of a prism)": "L = 둘레 × 높이",
+  "leaf": "3 | 5 = 35", "length": "6 cm", "length unit": "cm · m · in · ft", "liquid volume": "1 L", "literal equation": "A = lw",
+  "longer": "10 cm > 5 cm", "longest": "최대 길이", "mapping diagram": "1 → 2, 2 → 4", "marginal frequency": "행 합계", "mark": "| | | |",
+  "markup": "$10 + $2 = $12", "mass": "150 g", "mean": "(2 + 4 + 6) ÷ 3 = 4", "MAD": "MAD = Σ|x − x̄| ÷ n", "measure": "길이 = ? cm",
+  "measure of center": "평균 · 중앙값 · 최빈값", "measure of variation": "범위 · 사분위수 범위", "measurable attribute": "길이 · 무게 · 시간",
+  "median": "1, 3, 5, 7, 9 → 5", "mode": "2, 3, 3, 5 → 3", "more": "5 > 3", "multiple": "3, 6, 9, 12 …", "multiplicative inverses": "2 × 1/2 = 1",
+  "nonlinear function": "y = x²", "number": "7, 15, 0.5", "odd": "1, 3, 5, 7 …", "ones": "3 2 5 → 5", "ones period": "325,000 → 325",
+  "ones place": "3 | 2 | 5 → 5", "open number line": "5 + 3 = 8", "ordered pair": "(3, 2)", "outcomes": "H, T", "outlier": "2, 3, 4, 50 → 50",
+  "overestimate": "49 ≈ 50", "parallel sides": "AB ∥ CD", "part": "부분 + 부분 = 전체", "partner numbers": "3 + 7 = 10", "pattern": "2, 4, 6, 8 …",
+  "percent of change": "(나중 − 처음) ÷ 처음 × 100", "percent of decrease": "100 → 80 : 20% 감소", "percent error": "(측정 − 실제) ÷ 실제 × 100",
+  "percent of increase": "50 → 60 : 20% 증가", "period": "1 , 234 , 567", "place value": "3 → 300", "place value chart": "백 | 십 | 일",
+  "point-slope form": "y − y₁ = m(x − x₁)", "population": "전체 = 모집단", "prime number": "2, 3, 5, 7, 11", "principal": "$1000",
+  "probability": "P = 1/2", "proportional": "y = 3x", "protractor": "75°", "put together": "3 + 2 = 5", "quartiles": "Q1 | Q2 | Q3",
+  "range": "9 − 2 = 7", "rate": "60 mi / 1 h", "ratio": "2 : 3 = 2/3", "ratio table": "1 : 2, 2 : 4, 3 : 6", "reciprocals": "3/4 × 4/3 = 1",
+  "regroup": "1 ten = 10 ones", "relation": "{(1, 2), (2, 4)}", "relative frequency": "4/10 = 0.4", "roll": "4", "round": "3.46 ≈ 3.5",
+  "row": "● ● ● ●", "sample": "100명", "sample space": "{H, T}", "scale": "1 칸 = 2", "scale drawing": "1 cm = 10 m",
+  "scale factor (of a scale drawing)": "1 cm : 5 m = 1 : 500", "scale model": "1 : 100", "separate": "8 → 4 + 4", "shorter": "5 cm < 10 cm",
+  "shortest": "최소 길이", "side": "변 4개", "simple interest": "I = P × r × t", "simulation": "모의 → 예측", "sort": "● ● ● | ○ ○",
+  "stack": "▮ ▮ ▮", "standard form": "325 = 3 × 10² + 2 × 10 + 5", "statistical question": "답이 사람마다 다름", "statistics": "평균 · 그래프 · 분석",
+  "stem": "3 | → 30", "survey": "조사 → 자료", "take apart": "5 = 2 + 3", "take away": "5 − 2 = 3", "taller": "150 cm > 130 cm",
+  "tens place": "3 2 5 → 2 = 20", "tenths place": "0.3 → 3 = 0.3", "term": "3x + 5 → 3x, 5", "terminating decimal": "0.25", "theorem": "a² + b² = c²",
+  "theoretical probability": "P = 3/6 = 1/2", "third quartile": "Q3 = 상위 25% 경계", "thousands period": "1,000 → 1", "thousandths place": "0.125 → 5 = 0.005",
+  "time interval": "4 − 1 = 3 h", "transformation": "이동 · 회전 · 반사 · 확대", "two-way table": "남 × 과목", "unbiased sample": "무작위 표본",
+  "underestimate": "51 ≈ 50", "unequal shares": "1/4 + 3/4 = 1", "unit rate": "60 mi/h", "value of a ratio": "3/4 = 0.75", "variable": "x + 3 → x",
+  "weight": "150 g", "whole numbers": "0, 1, 2, 3 …"
+};
+
+function picFor(en, ex, big) {
+  const fs = big ? 120 : 56;
+  const glyph = t => `<div style="font-size:${fs}px;font-weight:800;color:${INK};font-family:'Times New Roman',serif;line-height:1">${t}</div>`;
+  if (NUMW[en] !== undefined) return glyph(NUMW[en]);
+  if (SYMW[en] !== undefined) return glyph(SYMW[en]);
+  if (PIC[en] !== undefined) return SVGNS(PIC[en]);
+  if (FORMULA[en] !== undefined) return fbox(FORMULA[en], big);
+  const before = (ex || "").split("→")[0].trim();
+  if (/\d/.test(before) && /[=+\-−×÷<>|\/]/.test(before) && !/[가-힣]/.test(before)) {
+    const safe = before.replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return `<div style="font-size:${big ? 36 : 20}px;font-family:'Times New Roman',serif;color:${INK};line-height:1.3;word-break:break-word">${safe}</div>`;
+  }
+  return "";
+}
+
+// 알고 있는 단어 저장 (이 브라우저에 저장됨)
+const KEY = "vocab_known_v1";
+let known = new Set();
+try { known = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) { known = new Set(); }
+let studyUnknownOnly = true;
+let order = [];
+let idx = 0;
+// 계정 저장소(db): 로그인한 사용자 본인만 읽고 쓸 수 있음. 없으면 이 브라우저(localStorage)에만 저장
+let store = null, storeRef = null, storeReady = false;
+function saveKnown() {
+  try { localStorage.setItem(KEY, JSON.stringify([...known])); } catch (e) {}
+  if (store && storeReady) store.doc(storeRef).set({ words: [...known] }).catch(() => {});
+}
+function buildOrder() {
+  const cur = order.length ? order[idx] : null;
+  order = CARDS.map((_, i) => i).filter(i => !studyUnknownOnly || !known.has(CARDS[i][0]));
+  const p = cur !== null ? order.indexOf(cur) : -1;
+  idx = p >= 0 ? p : 0;
+}
+let flipped = false;
+const $ = id => document.getElementById(id);
+
+function render() {
+  if (!order.length) {
+    $("fPic").innerHTML = ""; $("bPic").innerHTML = "";
+    $("fWord").textContent = "🎉 All known!"; $("bWord").textContent = ""; $("bMean").textContent = "";
+    $("bEnDef").textContent = ""; $("bDesc").textContent = ""; $("bEx").textContent = "";
+    $("progress").textContent = "0 / 0"; $("prev").disabled = true; $("next").disabled = true; $("know").disabled = true;
+    flipped = false; $("card").classList.remove("flipped");
+    updateKnownUI(); return;
+  }
+  $("know").disabled = false;
+  const [en, pic, mean, desc, endef, ex] = CARDS[order[idx]];
+  flipped = false;
+  $("card").classList.remove("flipped");
+  $("fPic").innerHTML = picFor(en, ex, true);
+  $("bPic").innerHTML = picFor(en, ex, false);
+  $("fWord").textContent = en;
+  $("bWord").textContent = en;
+  $("bMean").textContent = mean;
+  $("bEnDef").textContent = endef;
+  $("bDesc").textContent = desc;
+  $("bEx").innerHTML = ex ? ex + "<small>예시 · Example</small>" : "";
+  $("progress").textContent = `${idx + 1} / ${order.length}`;
+  $("prev").disabled = idx === 0;
+  updateActive();
+  $("next").disabled = idx === order.length - 1;
+  updateKnownUI();
+}
+
+// 발음용 텍스트: 괄호 안 설명 제거 (예: "cup (c)" -> "cup")
+function speechText(text) {
+  return text.replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim();
+}
+
+let englishVoice = null;
+function pickVoice() {
+  const voices = speechSynthesis.getVoices();
+  englishVoice =
+    voices.find(v => v.lang === "en-US" && /Samantha|Ava|Allison|Google US English|Enhanced|Premium/i.test(v.name)) ||
+    voices.find(v => v.lang === "en-US") ||
+    voices.find(v => v.lang.startsWith("en")) || null;
+}
+if ("speechSynthesis" in window) {
+  pickVoice();
+  speechSynthesis.onvoiceschanged = pickVoice;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(speechText(text));
+  u.lang = "en-US";
+  if (englishVoice) u.voice = englishVoice;
+  u.rate = 0.9;
+  speechSynthesis.speak(u);
+}
+
+$("scene").addEventListener("click", () => {
+  flipped = !flipped;
+  $("card").classList.toggle("flipped", flipped);
+});
+$("sound").addEventListener("click", e => {
+  e.stopPropagation();
+  if (order.length) speak(CARDS[order[idx]][0]);
+});
+$("prev").addEventListener("click", () => { if (idx > 0) { idx--; render(); } });
+$("next").addEventListener("click", () => { if (idx < order.length - 1) { idx++; render(); } });
+$("shuffle").addEventListener("click", () => {
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
+  idx = 0;
+  render();
+});
+
+// ===== 알고 있는 단어 저장 / 모르는 단어만 보기 =====
+$("know").addEventListener("click", () => {
+  if (!order.length) return;
+  const cur = CARDS[order[idx]][0];
+  known.add(cur); saveKnown();
+  if (studyUnknownOnly) {
+    order = order.filter(i => CARDS[i][0] !== cur);
+    if (idx >= order.length) idx = Math.max(0, order.length - 1);
+  }
+  render();
+});
+$("modeBtn").addEventListener("click", () => { studyUnknownOnly = !studyUnknownOnly; buildOrder(); render(); });
+$("savedBtn").addEventListener("click", () => openList(true));
+$("known").addEventListener("click", e => {
+  const r = e.target.closest("[data-r]");
+  if (r) { known.delete(CARDS[+r.dataset.r][0]); saveKnown(); buildOrder(); buildList(); render(); return; }
+  const n = e.target.closest("[data-i]");
+  if (n) { jumpTo(+n.dataset.i); openList(false); }
+});
+function jumpTo(i) {
+  if (order.indexOf(i) < 0) { studyUnknownOnly = false; buildOrder(); }
+  const p = order.indexOf(i);
+  if (p >= 0) idx = p;
+  flipped = false; $("card").classList.remove("flipped");
+  render();
+}
+function updateKnownUI() {
+  $("modeBtn").textContent = studyUnknownOnly ? "Unknown only" : "All words";
+  $("savedN").textContent = known.size;
+  const arr = CARDS.map((_, i) => i).filter(i => known.has(CARDS[i][0]));
+  $("known").innerHTML = `<b>✔ Known (${arr.length})</b>` + (arr.length
+    ? arr.map(i => `<div class="krow"><button class="kname" data-i="${i}">${CARDS[i][0]}</button><button class="restore" data-r="${i}">↩ Restore</button></div>`).join("")
+    : `<div class="none">아직 없음</div>`);
+}
+
+// ===== 단어 목록 (알파벳 메뉴) =====
+const LIST_IDX = CARDS.map((_, i) => i).sort((a, b) => CARDS[a][0].toLowerCase().localeCompare(CARDS[b][0].toLowerCase()));
+const letterOf = s => { const ch = s[0].toUpperCase(); return /[A-Z]/.test(ch) ? ch : "#"; };
+function buildList() {
+  const groups = {};
+  LIST_IDX.forEach(i => { const L = letterOf(CARDS[i][0]); (groups[L] = groups[L] || []).push(i); });
+  const letters = Object.keys(groups).sort((a, b) => a === "#" ? 1 : b === "#" ? -1 : a.localeCompare(b));
+  $("letters").innerHTML = letters.map(L => `<a href="#" data-l="${L}">${L}</a>`).join("");
+  $("list").innerHTML = letters.map(L => `<div class="grp" data-group="${L}"><h3>${L}</h3>${groups[L].map(i => `<button class="item${known.has(CARDS[i][0]) ? " is-known" : ""}" data-i="${i}">${CARDS[i][0]}${known.has(CARDS[i][0]) ? " ✔" : ""}</button>`).join("")}</div>`).join("");
+}
+function openList(open) {
+  $("drawer").classList.toggle("open", open);
+  $("overlay").classList.toggle("show", open);
+}
+function updateActive() {
+  document.querySelectorAll("#list .item").forEach(b => b.classList.toggle("active", +b.dataset.i === order[idx]));
+}
+$("menuBtn").addEventListener("click", () => openList(true));
+$("closeList").addEventListener("click", () => openList(false));
+$("overlay").addEventListener("click", () => openList(false));
+$("list").addEventListener("click", e => {
+  const b = e.target.closest(".item");
+  if (!b) return;
+  jumpTo(+b.dataset.i);
+  openList(false);
+});
+$("letters").addEventListener("click", e => {
+  e.preventDefault();
+  const a = e.target.closest("a");
+  if (!a) return;
+  const g = document.querySelector(`#list [data-group="${a.dataset.l}"]`);
+  if (g) g.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+async function initStore() {
+  try {
+    const api = window.claude && window.claude.use ? window.claude : null;
+    const c = api ? await api.use("db") : null;
+    const u = api ? await api.use("user") : null;
+    if (!c || !u) return;
+    const path = "data/users/" + (await u.id()) + "/known";
+    const timeout = new Promise(res => setTimeout(() => res(null), 10000));
+    const snap = await Promise.race([c.doc(path).get(), timeout]);
+    if (!snap) return; // 읽기 실패 시에는 덮어쓰지 않음
+    if (snap.exists) (snap.data().words || []).forEach(w => known.add(w));
+    store = c; storeRef = path; storeReady = true;
+    saveKnown();
+    buildOrder(); buildList(); render();
+  } catch (e) { /* 오프라인이거나 로그인 안 됨: 이 브라우저에만 저장 */ }
+}
+
+buildOrder();
+buildList();
+
+render();
+initStore();
+</script>
+</body>
+</html>
