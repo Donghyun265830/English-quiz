@@ -84,6 +84,10 @@
     <button id="menuBtn" class="menu">☰ Word List</button>
     <button id="savedBtn" class="menu">✔ Known (<span id="savedN">0</span>)</button>
     <button id="modeBtn" class="menu">Unknown only</button>
+    <select id="scope" class="menu">
+      <option value="all">All 546 words</option>
+      <option value="g5">Grade 5 (146)</option>
+    </select>
   </div>
 </header>
 
@@ -210,7 +214,7 @@ const CARDS = [
   ["data", "🗃️", "자료", "조사해서 모은 정보나 숫자예요.", "Information collected for analysis.", "학생들의 키 목록"],
   ["decade number", "🔟", "십 단위 수", "10이 몇 개인지 나타내는 수예요.", "A number of tens.", "40은 4 decades (10이 4개)"],
   ["decimal", "🔢", "소수", "10진법으로 나타낸 수예요.", "A number written with a decimal point.", "0.5 = 5/10"],
-  ["decimal fraction", "🔢", "소수 분수", "분모가 10, 100처럼 10의 거듭제곱인 분수예요.", "A fraction whose denominator is a power of 10.", "3/10 = 0.3"],
+  ["decimal fraction", "🔢", "소수 / 분수","분모가 10, 100처럼 10의 거듭제곱인 분수예요.", "A fraction whose denominator is a power of 10.", "3/10 = 0.3"],
   ["decimal point", "•", "소수점", "소수를 나타내는 점이에요.", "The dot that separates whole numbers from parts of a whole.", "3.14에서 . 이 소수점"],
   ["decrease", "⬇️", "감소하다", "수나 양이 줄어드는 거예요.", "To become smaller in amount.", "20에서 5 감소 → 15"],
   ["degree (°)", "🌡️", "도", "각도를 재는 단위예요.", "A unit for measuring angles.", "직각 = 90°"],
@@ -944,6 +948,17 @@ const KEY = "vocab_known_v1";
 let known = new Set();
 try { known = new Set(JSON.parse(localStorage.getItem(KEY) || "[]")); } catch (e) { known = new Set(); }
 let studyUnknownOnly = true;
+// 미국 초등 5학년 교과 단어 147개 (범위 선택: all = 546개 전체, g5 = 5학년)
+let scope = "all";
+const G5 = new Set([
+  "decimal", "decimal point", "place value", "place value chart", "expanded form", "digit", "period", "ones period", "thousands period", "ones place", "tens place", "hundreds place", "tenths place", "hundredths place", "thousandths place", "tenth", "hundredth", "thousandth", "decimal fraction", "terminating decimal", "repeating decimal", "equivalent decimals", "round", "estimate", "overestimate", "underestimate", "compatible numbers",
+  "multiplication", "multiplication symbol", "division", "division symbol", "dividend", "divisor", "quotient", "remainder", "product", "partial products", "partial quotients", "partial sums", "sum", "difference", "add", "subtract", "order of operations", "numerical expression", "expression", "evaluate", "variable", "term", "factors", "factor pair", "multiple", "prime number", "composite number", "common factor", "Distributive Property", "Commutative Property of Addition", "Commutative Property of Multiplication", "Associative Property of Addition", "Associative Property of Multiplication",
+  "fraction", "numerator", "denominator", "mixed number", "improper fraction", "proper fraction", "equivalent fractions", "simplest form", "common denominator", "unit fraction", "fourths", "thirds", "halves", "sixths", "eighths", "whole", "part",
+  "coordinate plane", "x-axis", "y-axis", "origin", "ordered pair", "x-coordinate", "y-coordinate", "line plot", "data", "pattern", "number line",
+  "volume", "cubic unit", "unit cube", "cube", "rectangular prism", "solid", "three-dimensional shape", "two-dimensional shape", "face", "edge", "vertex", "polygon", "sphere", "cone", "cylinder", "pyramid", "prism", "net",
+  "length unit", "meter", "centimeter", "millimeter (mm)", "kilometer (km)", "inch", "foot", "yard", "mile (mi)", "gram (g)", "kilogram (kg)", "liter (L)", "milliliter (mL)", "cup (c)", "pint (pt)", "quart (qt)", "gallon (gal)", "fluid ounces (fl oz)", "ounce (oz)", "pound (lb)", "ton (T)", "liquid volume", "mass", "elapsed time", "hour", "minute", "second (sec)", "time interval",
+  "dollar", "dollar sign", "cent sign", "cents", "$1 bill", "$5 bill", "$10 bill", "$20 bill", "dime", "nickel", "penny", "quarter"
+]);
 let order = [];
 let idx = 0;
 // 계정 저장소(db): 로그인한 사용자 본인만 읽고 쓸 수 있음. 없으면 이 브라우저(localStorage)에만 저장
@@ -954,7 +969,12 @@ function saveKnown() {
 }
 function buildOrder() {
   const cur = order.length ? order[idx] : null;
-  order = CARDS.map((_, i) => i).filter(i => !studyUnknownOnly || !known.has(CARDS[i][0]));
+  order = CARDS.map((_, i) => i).filter(i => (scope === "all" || G5.has(CARDS[i][0])) && (!studyUnknownOnly || !known.has(CARDS[i][0])));
+  // 무작위 순서로 섞기 (Fisher-Yates)
+  for (let i = order.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [order[i], order[j]] = [order[j], order[i]];
+  }
   const p = cur !== null ? order.indexOf(cur) : -1;
   idx = p >= 0 ? p : 0;
 }
@@ -1048,6 +1068,7 @@ $("know").addEventListener("click", () => {
   render();
 });
 $("modeBtn").addEventListener("click", () => { studyUnknownOnly = !studyUnknownOnly; buildOrder(); render(); });
+$("scope").addEventListener("change", e => { scope = e.target.value; buildOrder(); render(); });
 $("savedBtn").addEventListener("click", () => openList(true));
 $("known").addEventListener("click", e => {
   const r = e.target.closest("[data-r]");
@@ -1056,7 +1077,7 @@ $("known").addEventListener("click", e => {
   if (n) { jumpTo(+n.dataset.i); openList(false); }
 });
 function jumpTo(i) {
-  if (order.indexOf(i) < 0) { studyUnknownOnly = false; buildOrder(); }
+  if (order.indexOf(i) < 0) { studyUnknownOnly = false; scope = "all"; $("scope").value = "all"; buildOrder(); }
   const p = order.indexOf(i);
   if (p >= 0) idx = p;
   flipped = false; $("card").classList.remove("flipped");
