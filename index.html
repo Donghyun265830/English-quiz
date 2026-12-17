@@ -714,7 +714,7 @@ var ENPL = {n:"noun", v:"verb", adj:"adjective", adv:"adverb", prep:"preposition
 function posLabel(en){ var w = findW(en); return w ? (ENPL[w[5]] || "") : ""; }
 
 var QKEY, HKEY, SKEY, MKEY, PKEY, WKEY, PROF = "";
-function seojinList(){ var base = ALL_FULL.filter(function(w){ return (w[2] >= 5 && w[2] <= 8) || EXTRA_SET[w[0]]; }); var have = {}; base.forEach(function(w){ have[w[0]] = true; }); WEEKLY.forEach(function(w){ if (!have[w[0]]) { have[w[0]] = true; base.push(w); } }); return base; }
+function seojinList(){ var base = ALL_FULL.filter(function(w){ return !(w[2] >= 5 && w[2] <= 8); }); var have = {}; base.forEach(function(w){ have[w[0]] = true; }); WEEKLY.forEach(function(w){ if (!have[w[0]]) { have[w[0]] = true; base.push(w); } }); return base; }
 function setProfile(p){ PROF = p; QKEY = "eng-quiz-questions-v1-"+p; HKEY = "eng-quiz-history-v1-"+p; SKEY = "eng-quiz-stars-v1-"+p; MKEY = "eng-quiz-medals-v1-"+p; PKEY = "eng-quiz-poop-v1-"+p; WKEY = "eng-quiz-wrong-v1-"+p; ALL = p === "seojin" ? seojinList() : ALL_FULL.slice(); try { localStorage.setItem("eng-quiz-profile-v1", p); } catch(e){} }
 
 
